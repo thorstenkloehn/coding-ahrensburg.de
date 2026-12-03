@@ -55,6 +55,11 @@ sudo apt-get update && sudo apt-get install -y aspnetcore-runtime-10.0
 sudo apt-get update
 sudo apt install nginx-full
 sudo rm /etc/nginx/sites-enabled/default
+sudo snap install --classic certbot
+sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
+sudo certbot certonly --manual --preferred-challenges dns --cert-name wissen-ahrensburg.de -d wissen-ahrensburg.de -d '*.wissen-ahrensburg.de'
+``` 
+
 
 
 
