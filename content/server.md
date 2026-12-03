@@ -5,26 +5,34 @@ path = "server"
 +++
 ## Produktserver einrichten
 Ich benutze gern Ubuntu Server, weil ich ihn besser kenne. Wir müssen erst den Ubuntu Server aktualisieren. Wir starten auf dem Rechner das Terminalfenster und geben Folgendes ein: Das ist nur Code.
-``` ssh root@beispiel.de
-``` 
+
+```bash
+ssh root@beispiel.de
+```
+
 Jetzt öffnet sich dann ein externer Rechner. Geben Sie Folgendes ein:
-```  
+
+```bash
 apt-get update
 apt-get upgrade
 ```
+
 ## Jetzt benutze ich nur zwei Laufumgebungen
-Weil die auch noch 20 Jahre ohne Probleme. Auch noch Abwärtskompatibilität. Hier sind und versprechen meine Favoriten:
+Weil die auch noch in 20 Jahren ohne Probleme laufen. Außerdem sind sie abwärtskompatibel. Hier sind meine Favoriten, die das versprechen:
+
 * Java
 * C#
-Andere brauchen keine Laufumgebung. Dass die Versprechen einhalten. Dieses brauche ich nicht Server installieren. Weil sie Binär Laufen
+
+Andere brauchen keine Laufumgebung, die ihre Versprechen einhalten muss. Diese brauche ich nicht auf dem Server zu installieren, weil sie binär laufen.
+
 * C
 * Go
-* Rust: leider sind Bibliotheken weder Webframeworks noch Reifegrad genug und Bibliotheken.
+* Rust: Leider sind Bibliotheken und Webframeworks noch nicht ausgereift genug.
 * C++
-  
 
 ### Java
-```
+
+```bash
 # Aktualisiert die Paketquellen
 sudo apt update
 
@@ -33,23 +41,26 @@ sudo apt install openjdk-26-jre-headless
 
 # Überprüft die installierte Java-Version
 java -version
-``` # Aktualisiert die Paketquellen
-sudo apt update
+```
 
-# Installiert eine aktuelle, schlanke Java-Laufzeitumgebung ohne grafische Komponenten
-sudo apt install openjdk-26-jre-headless
-
-# Überprüft die installierte Java-Version
-java -version
-``` 
 ### Dotnet
-```   
-sudo apt-get update && sudo apt-get install -y aspnetcore-runtime-10.0
 
-``` 
+```bash
+sudo apt-get update && sudo apt-get install -y aspnetcore-runtime-10.0
+```
 
 ## Webserver
-* nginx
+### NGINX
+```  
+sudo apt-get update
+sudo apt install nginx-full
+sudo rm /etc/nginx/sites-enabled/default
+
+
+
+
+
+```
 ## Datenbank
 * PostgreSQL
 
