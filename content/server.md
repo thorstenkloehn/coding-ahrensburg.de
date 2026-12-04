@@ -59,6 +59,16 @@ sudo snap install --classic certbot
 sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
 sudo certbot certonly --manual --preferred-challenges dns --cert-name wissen-ahrensburg.de -d wissen-ahrensburg.de -d '*.wissen-ahrensburg.de'
 ```
+Erstelle eine Datei ssl.conf in einem Ordner /etc/nginx/conf.d
+```  
+sudo nano /etc/nginx/conf.d/ssl.conf
+```
+In die Datei geben Sie folgenden Text ein:
+``` 
+# Wildcard-Zertifikat für wissen-ahrensburg.de und *.wissen-ahrensburg.de
+ssl_certificate     /etc/letsencrypt/live/wissen-ahrensburg.de/fullchain.pem;
+ssl_certificate_key /etc/letsencrypt/live/wissen-ahrensburg.de/privkey.pem;
+``` 
 ## Datenbank
 * PostgreSQL
 
