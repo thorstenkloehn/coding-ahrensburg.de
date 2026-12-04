@@ -1,6 +1,6 @@
 +++
-title = "Server"
-description = "Produktserver Einrichten "
+title = "Ubuntu-Server einrichten: Java, .NET und NGINX"
+description = "Ubuntu-Server aktualisieren, Java- und .NET-Laufzeit installieren und NGINX mit Let's-Encrypt-Wildcard-Zertifikat einrichten."
 path = "server"
 +++
 ## Produktserver einrichten
@@ -18,7 +18,7 @@ apt-get upgrade
 ```
 
 ## Jetzt benutze ich nur zwei Laufumgebungen
-Weil die auch noch in 20 Jahren ohne Probleme laufen. Außerdem sind sie abwärtskompatibel. Hier sind meine Favoriten, die das versprechen:
+Die laufen auch noch in 20 Jahren ohne Probleme. Außerdem sind sie abwärtskompatibel. Hier sind meine Favoriten, die das versprechen:
 
 * Java
 * C#
@@ -59,7 +59,7 @@ sudo snap install --classic certbot
 sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
 sudo certbot certonly --manual --preferred-challenges dns --cert-name wissen-ahrensburg.de -d wissen-ahrensburg.de -d '*.wissen-ahrensburg.de'
 ```
-Erstelle eine Datei ssl.conf in einem Ordner /etc/nginx/conf.d
+Erstellen Sie eine Datei ssl.conf im Ordner /etc/nginx/conf.d.
 ```  
 sudo nano /etc/nginx/conf.d/ssl.conf
 ```
@@ -69,6 +69,54 @@ In die Datei geben Sie folgenden Text ein:
 ssl_certificate     /etc/letsencrypt/live/wissen-ahrensburg.de/fullchain.pem;
 ssl_certificate_key /etc/letsencrypt/live/wissen-ahrensburg.de/privkey.pem;
 ``` 
+Erstellen Sie eine Datei sicherheit.conf im Ordner /etc/nginx/conf.d.
+```
+sudo nano /etc/nginx/conf.d/sicherheit.conf
+``` 
+In die Datei geben Sie folgenden Text ein:
+```
+
+add_header Strict-Transport-Security "max-age=31536000" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+```  
+Erstellen Sie eine Datei start.conf im Ordner /etc/nginx/conf.d.
+``` 
+sudo nano /etc/nginx/conf.d/start.conf
+```
+In die Datei geben Sie folgenden Text ein:
+```
+
+# HTTPS: die Website
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name wissen-ahrensburg.de;
+
+    include conf.d/ssl.conf;
+    include conf.d/sicherheit.conf;
+
+    root /var/www/wissen-ahrensburg.de/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # Versteckte Dateien wie .git oder .env nie ausliefern
+    location ~ /\. {
+        deny all;
+    }
+}
+
+
+``` 
+
+
+
 ## Datenbank
 * PostgreSQL
 
