@@ -41,27 +41,9 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
 
 # Node.js herunterladen und installieren:
 nvm install 26
-```  
-### Bytecode-Sprachen
-Der Compiler übersetzt den Programmcode in Bytecode. Eine Laufzeitumgebung (bei Java die JVM, bei .NET die CLR) führt ihn aus.
-
-#### Java mit Entwickler-Kit
-Geben Sie Folgendes im Terminal ein:
-```  
-sudo apt install openjdk-26-jdk-headless
 
 ``` 
-#### .NET mit Entwickler-Kit
-Geben Sie Folgendes im Terminal ein (siehe auch [Installation von .NET unter Ubuntu](https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-install)):
-``` 
-sudo apt-get update
-sudo apt-get install -y dotnet-sdk-10.0
-dotnet tool install --global dotnet-ef
-dotnet tool install --global dotnet-aspnet-codegenerator
-dotnet tool install -g Microsoft.Web.LibraryManager.Cli
-echo 'export PATH=$HOME/.dotnet/tools:$PATH' >> ~/.bashrc
-source ~/.bashrc 
-``` 
+
 ### Kompilierte Sprachen
 Ein Compiler übersetzt den Programmcode in Binärcode, der ohne Laufzeitumgebung läuft.
 
@@ -133,17 +115,17 @@ osmosis --read-pbf file=schleswig-holstein-latest.osm.pbf --bounding-box left=10
 osm2pgsql -d thorsten -H localhost -U thorsten --create -G --hstore -W ahrensburg.pbf
 
 ``` 
-#### PostgreSQL Passwort-Authentifizierung konfigurieren nur Entwicklungsrechner
-PostgreSQL Passwort-Authentifizierung konfigurieren
-Erstelle die .pgpass-Datei in deinem Home-Verzeichnis:
+#### PostgreSQL-Passwort-Authentifizierung konfigurieren (nur Entwicklungsrechner)
+PostgreSQL-Passwort-Authentifizierung konfigurieren.
+Erstellen Sie die .pgpass-Datei in Ihrem Home-Verzeichnis:
 ``` 
 nano ~/.pgpass
 ``` 
-Füge die Daten im folgenden Format ein:
+Fügen Sie die Daten im folgenden Format ein:
 ```
 localhost:5432:*:dein_user:dein_passwort
 ``` 
-Setze die korrekten Berechtigungen:
+Setzen Sie die korrekten Berechtigungen:
 ```
 chmod 0600 ~/.pgpass
 ``` 
@@ -212,7 +194,6 @@ Leider habe ich keine Ahnung, wie das geht.
 ## Weiterführende Links
 
 - [WSL 2 installieren](https://learn.microsoft.com/en-us/windows/wsl/install): Anleitung von Microsoft für Windows mit Ubuntu.
-- [Installation von .NET unter Ubuntu](https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-install): Offizielle Anleitung zu .NET.
 - [Rust installieren](https://rust-lang.org/tools/install/): Offizielle Seite zur Installation von Rust.
 - [Go herunterladen](https://go.dev/dl/): Offizielle Downloadseite von Go.
 - [PostgreSQL unter Ubuntu](https://www.postgresql.org/download/linux/ubuntu/): Offizielle Anleitung zu PostgreSQL.
