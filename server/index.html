@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ubuntu-Server einrichten: NGINX mit Wildcard-Zertifikat – coding-ahrensburg.de</title>
+  
+  
+  <meta name="description" content="Ubuntu-Server aktualisieren und NGINX mit Let&#39;s-Encrypt-Wildcard-Zertifikat und Sicherheits-Headern einrichten.">
+  <link rel="canonical" href="https://coding-ahrensburg.de/server/">
+  <link rel="stylesheet" href="https://coding-ahrensburg.de/bootstrap/bootstrap.min.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+    <div class="container">
+      <a class="navbar-brand" href="https://coding-ahrensburg.de">coding-ahrensburg.de</a>
+      <ul class="navbar-nav ms-auto flex-row gap-3">
+        
+        <li class="nav-item"><a class="nav-link" href="https://coding-ahrensburg.de">Start</a></li>
+        
+        <li class="nav-item"><a class="nav-link" href="https://coding-ahrensburg.de/impressum">Impressum</a></li>
+        
+        <li class="nav-item"><a class="nav-link" href="https://coding-ahrensburg.de/datenschutz">Datenschutzerklärung</a></li>
+        
+        <li class="nav-item"><a class="nav-link" href="https://coding-ahrensburg.de/voraussetzungen">Voraussetzungen</a></li>
+        
+        <li class="nav-item"><a class="nav-link" href="https://coding-ahrensburg.de/server">Server installieren</a></li>
+        
+      </ul>
+    </div>
+  </nav>
+  <main class="container py-5">
+<h1>Ubuntu-Server einrichten: NGINX mit Wildcard-Zertifikat</h1>
+<h2 id="produktionsserver-einrichten">Produktionsserver einrichten</h2>
+<p>Ich benutze gern Ubuntu Server, weil ich ihn besser kenne. Wir müssen erst den Ubuntu Server aktualisieren. Wir starten auf dem Rechner das Terminalfenster und geben Folgendes ein: Das ist nur Code.</p>
+<pre class="giallo" style="color: #CDD6F4; background-color: #1E1E2E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #89B4FA;font-style: italic;">ssh</span><span style="color: #A6E3A1;"> root@beispiel.de</span></span></code></pre>
+<p>Jetzt öffnet sich dann ein externer Rechner. Wir geben Folgendes ein:</p>
+<pre class="giallo" style="color: #CDD6F4; background-color: #1E1E2E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #89B4FA;font-style: italic;">apt-get</span><span style="color: #A6E3A1;"> update</span></span>
+<span class="giallo-l"><span style="color: #89B4FA;font-style: italic;">apt-get</span><span style="color: #A6E3A1;"> upgrade</span></span></code></pre><h2 id="webserver">Webserver</h2>
+<h3 id="nginx">NGINX</h3>
+<pre class="giallo" style="color: #CDD6F4; background-color: #1E1E2E;" ><code data-lang="plain"><span class="giallo-l"><span>sudo apt-get update</span></span>
+<span class="giallo-l"><span>sudo apt install nginx-full</span></span>
+<span class="giallo-l"><span>sudo rm /etc/nginx/sites-enabled/default</span></span>
+<span class="giallo-l"><span>sudo snap install --classic certbot</span></span>
+<span class="giallo-l"><span>sudo ln -s /snap/bin/certbot /usr/local/bin/certbot</span></span>
+<span class="giallo-l"><span>sudo certbot certonly --manual --preferred-challenges dns --cert-name wissen-ahrensburg.de -d wissen-ahrensburg.de -d &#39;*.wissen-ahrensburg.de&#39;</span></span></code></pre>
+<p>Wir erstellen eine Datei ssl.conf im Ordner /etc/nginx/conf.d.</p>
+<pre class="giallo" style="color: #CDD6F4; background-color: #1E1E2E;" ><code data-lang="plain"><span class="giallo-l"><span>sudo nano /etc/nginx/conf.d/ssl.conf</span></span></code></pre>
+<p>In die Datei geben wir folgenden Text ein:</p>
+<pre class="giallo" style="color: #CDD6F4; background-color: #1E1E2E;" ><code data-lang="plain"><span class="giallo-l"><span># Wildcard-Zertifikat für wissen-ahrensburg.de und *.wissen-ahrensburg.de</span></span>
+<span class="giallo-l"><span>ssl_certificate     /etc/letsencrypt/live/wissen-ahrensburg.de/fullchain.pem;</span></span>
+<span class="giallo-l"><span>ssl_certificate_key /etc/letsencrypt/live/wissen-ahrensburg.de/privkey.pem;</span></span></code></pre>
+<p>Wir erstellen eine Datei sicherheit.conf im Ordner /etc/nginx/conf.d.</p>
+<pre class="giallo" style="color: #CDD6F4; background-color: #1E1E2E;" ><code data-lang="plain"><span class="giallo-l"><span>sudo nano /etc/nginx/conf.d/sicherheit.conf</span></span></code></pre>
+<p>In die Datei geben wir folgenden Text ein:</p>
+<pre class="giallo" style="color: #CDD6F4; background-color: #1E1E2E;" ><code data-lang="plain"><span class="giallo-l"></span>
+<span class="giallo-l"><span>add_header Strict-Transport-Security &quot;max-age=31536000&quot; always;</span></span>
+<span class="giallo-l"><span>add_header X-Content-Type-Options &quot;nosniff&quot; always;</span></span>
+<span class="giallo-l"><span>add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;</span></span>
+<span class="giallo-l"><span>add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;</span></span>
+<span class="giallo-l"></span></code></pre>
+<p>Wir erstellen eine Datei start.conf im Ordner /etc/nginx/conf.d.</p>
+<pre class="giallo" style="color: #CDD6F4; background-color: #1E1E2E;" ><code data-lang="plain"><span class="giallo-l"><span>sudo nano /etc/nginx/conf.d/start.conf</span></span></code></pre>
+<p>In die Datei geben wir folgenden Text ein:</p>
+<pre class="giallo" style="color: #CDD6F4; background-color: #1E1E2E;" ><code data-lang="plain"><span class="giallo-l"></span>
+<span class="giallo-l"><span># HTTPS: die Website</span></span>
+<span class="giallo-l"><span>server {</span></span>
+<span class="giallo-l"><span>    listen 443 ssl;</span></span>
+<span class="giallo-l"><span>    listen [::]:443 ssl;</span></span>
+<span class="giallo-l"><span>    http2 on;</span></span>
+<span class="giallo-l"><span>    server_name wissen-ahrensburg.de;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    include conf.d/ssl.conf;</span></span>
+<span class="giallo-l"><span>    include conf.d/sicherheit.conf;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    root /var/www/wissen-ahrensburg.de/html;</span></span>
+<span class="giallo-l"><span>    index index.html;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    location / {</span></span>
+<span class="giallo-l"><span>        try_files $uri $uri/ =404;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    # Versteckte Dateien wie .git oder .env nie ausliefern</span></span>
+<span class="giallo-l"><span>    location ~ /\. {</span></span>
+<span class="giallo-l"><span>        deny all;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"></span></code></pre><h2 id="datenbank">Datenbank</h2>
+<ul>
+<li>PostgreSQL</li>
+</ul>
+<h2 id="weiterfuhrende-links">Weiterführende Links</h2>
+<ul>
+<li><a rel="external" href="https://ubuntu.com/server/docs/how-to/software/package-management/">Ubuntu Server: Pakete installieren und verwalten</a>: Erklärt <code>apt update</code> und <code>apt upgrade</code>.</li>
+</ul>
+
+</main>
+  <script src="https://coding-ahrensburg.de/bootstrap/bootstrap.bundle.min.js"></script>
+</body>
+</html>
