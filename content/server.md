@@ -107,12 +107,12 @@ server {
     }
 }
 
-# HTTPS: www auf die Hauptdomain weiterleiten
+# HTTPS: www und alle Subdomains ohne eigenen Block auf die Hauptdomain weiterleiten
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name www.wissen-ahrensburg.de;
+    server_name www.wissen-ahrensburg.de *.wissen-ahrensburg.de;
 
     include conf.d/ssl.conf;
     include conf.d/sicherheit.conf;
@@ -128,8 +128,8 @@ server {
 ### Weiterleitung von HTTP auf HTTPS
 Der erste `server`-Block nimmt Aufrufe über Port 80 (HTTP, unverschlüsselt) an. Mit `return 301` schickt er den Browser dauerhaft zur gleichen Adresse mit `https://`. `$host` ist der aufgerufene Domainname, `$request_uri` der Pfad mit allen Parametern. So landet zum Beispiel `http://wissen-ahrensburg.de/server/` auf `https://wissen-ahrensburg.de/server/`. Bei `server_name` steht neben der Domain auch `*.wissen-ahrensburg.de`. Der Stern steht für jede Subdomain, zum Beispiel `www` oder `blog`. Damit werden auch Subdomains wie `http://blog.wissen-ahrensburg.de` auf HTTPS weitergeleitet. Für `www` gibt es einen eigenen Block, siehe unten. Das Wildcard-Zertifikat deckt diese Subdomains ab. Für jede Subdomain, die eigene Inhalte zeigen soll, legen wir später einen eigenen HTTPS-Block mit ihrem Namen bei `server_name` an.
 
-### Weiterleitung von www auf die Hauptdomain
-Der letzte `server`-Block antwortet auf `https://www.wissen-ahrensburg.de` und leitet dauerhaft auf `https://wissen-ahrensburg.de` weiter, der Pfad bleibt erhalten. So ist die Website nur unter einer Adresse erreichbar. Auch dieser Block braucht das Zertifikat (`ssl.conf`), denn der Browser baut erst eine verschlüsselte Verbindung auf, bevor er die Weiterleitung erhält. Der Block steht nach dem Block der Website, weil NGINX Subdomains ohne eigenen Block mit dem ersten HTTPS-Block beantwortet. Für Aufrufe über HTTP gibt es einen eigenen Block auf Port 80 mit `server_name www.wissen-ahrensburg.de`. Er leitet `http://www.wissen-ahrensburg.de` in einem Schritt direkt auf `https://wissen-ahrensburg.de` weiter. Obwohl `*.wissen-ahrensburg.de` auch auf `www` passt, nimmt NGINX diesen Block, denn ein genauer Name hat bei `server_name` Vorrang vor einem Namen mit Stern. Damit `www` überhaupt auf den Server zeigt, braucht die Domain einen DNS-Eintrag für `www` (oder für `*`).
+### Weiterleitung von www und anderen Subdomains auf die Hauptdomain
+Der letzte `server`-Block antwortet auf `https://www.wissen-ahrensburg.de` und auf jede andere Subdomain, die keinen eigenen HTTPS-Block hat, zum Beispiel `https://blog.wissen-ahrensburg.de`. Er leitet dauerhaft auf `https://wissen-ahrensburg.de` weiter, der Pfad bleibt erhalten. So ist die Website nur unter einer Adresse erreichbar und erscheint nicht doppelt unter vielen Subdomains. Ohne diesen Block würde NGINX unbekannte Subdomains mit dem ersten HTTPS-Block beantworten und dort die Website zeigen. Auch dieser Block braucht das Zertifikat (`ssl.conf`), denn der Browser baut erst eine verschlüsselte Verbindung auf, bevor er die Weiterleitung erhält. Bekommt eine Subdomain später einen eigenen HTTPS-Block mit ihrem genauen Namen, gilt dieser Block für sie nicht mehr. Für Aufrufe über HTTP gibt es einen eigenen Block auf Port 80 mit `server_name www.wissen-ahrensburg.de`. Er leitet `http://www.wissen-ahrensburg.de` in einem Schritt direkt auf `https://wissen-ahrensburg.de` weiter. Obwohl `*.wissen-ahrensburg.de` auch auf `www` passt, nimmt NGINX diesen Block, denn ein genauer Name hat bei `server_name` Vorrang vor einem Namen mit Stern. Damit `www` überhaupt auf den Server zeigt, braucht die Domain einen DNS-Eintrag für `www` (oder für `*`).
 
 ### Keine Zugriffsprotokolle speichern
 NGINX schreibt sonst jeden Aufruf mit IP-Adresse in die Datei /var/log/nginx/access.log. Die Zeile `access_log off;` schaltet das ab. Sie steht in allen `server`-Blöcken, denn sie gilt immer nur für den Block, in dem sie steht. Das Fehlerprotokoll kann ebenfalls IP-Adressen enthalten. Mit `error_log /var/log/nginx/error.log crit;` landen dort nur noch schwere Fehler. Wenn keine Logs gespeichert werden, muss das auch so in der [Datenschutzerklärung](@/datenschutz.md) stehen.
