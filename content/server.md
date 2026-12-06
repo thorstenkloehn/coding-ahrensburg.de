@@ -230,3 +230,13 @@ sudo systemctl reload nginx
 ## Weiterführende Links
 
 - [Ubuntu Server: Pakete installieren und verwalten](https://ubuntu.com/server/docs/how-to/software/package-management/): Erklärt `apt update` und `apt upgrade`.
+
+Die folgenden Seiten gehören zur offiziellen NGINX-Dokumentation und sind auf Englisch:
+
+- [Beginner’s Guide](https://nginx.org/en/docs/beginners_guide.html): Einstieg in NGINX mit Aufbau der Konfiguration und Neuladen.
+- [How nginx processes a request](https://nginx.org/en/docs/http/request_processing.html): Wie NGINX entscheidet, welcher `server`-Block eine Anfrage beantwortet.
+- [Server names](https://nginx.org/en/docs/http/server_names.html): `server_name` mit genauen Namen und Stern und in welcher Reihenfolge sie gelten.
+- [Configuring HTTPS servers](https://nginx.org/en/docs/http/configuring_https_servers.html): HTTPS-Server und Zertifikate einrichten.
+- [return](https://nginx.org/en/docs/http/ngx_http_rewrite_module.html#return): Die Anweisung für die Weiterleitungen mit `return 301`.
+- [access_log](https://nginx.org/en/docs/http/ngx_http_log_module.html#access_log): Zugriffsprotokolle einstellen und mit `off` abschalten.
+- [error_log](https://nginx.org/en/docs/ngx_core_module.html#error_log): Fehlerprotokoll und seine Stufen wie `crit`.
