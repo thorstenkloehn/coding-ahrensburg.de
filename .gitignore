@@ -1,9 +1,6 @@
 # Zola-Build
 public/
 
-# Node
-node_modules/
-
 # Claude Code (lokal)
 .claude/settings.local.json
 
