@@ -614,6 +614,66 @@ Die fünf Felder am Anfang bedeuten: Minute, Stunde, Tag im Monat, Monat, Wochen
 tail ~/backup/backup.log
 ```
 
+## Laufzeit des Zertifikats überwachen
+Zertifikate von Let's Encrypt gelten nur eine begrenzte Zeit. Unser Wildcard-Zertifikat haben wir mit `--manual` über einen DNS-Eintrag geholt. Certbot kann es deshalb nicht von selbst erneuern. Läuft es ab, zeigen Browser eine Warnung und die Website ist praktisch nicht mehr erreichbar. Wir lassen uns deshalb rechtzeitig warnen.
+
+### Laufzeit von Hand ansehen
+Auf dem Server zeigt Certbot alle Zertifikate mit Ablaufdatum und den verbleibenden Tagen an:
+```
+sudo certbot certificates
+```
+Vom eigenen Rechner aus fragen wir das Zertifikat ab, das die Website gerade ausliefert:
+```bash
+echo | openssl s_client -connect wissen-ahrensburg.de:443 -servername wissen-ahrensburg.de 2>/dev/null | openssl x509 -noout -enddate
+```
+Die Ausgabe `notAfter=…` ist das Ablaufdatum. `openssl s_client` baut eine Verbindung zur Website auf. `openssl x509` liest daraus das Zertifikat.
+
+### Automatisch warnen
+Ein kleines Skript auf dem **eigenen Rechner** prüft jeden Tag, ob das Zertifikat in den nächsten 14 Tagen abläuft. Wenn ja, zeigt es eine Meldung auf dem Desktop, so wie das Backup-Skript.
+```bash
+nano ~/backup/zertifikat-pruefen.sh
+```
+In die Datei geben wir folgenden Text ein:
+```bash
+#!/bin/bash
+# Damit cron Meldungen auf dem Desktop anzeigen kann
+export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+
+DOMAIN="wissen-ahrensburg.de"
+TAGE=14
+
+# -checkend: Läuft das Zertifikat in den nächsten Sekunden ab?
+if echo | openssl s_client -connect "$DOMAIN:443" -servername "$DOMAIN" 2>/dev/null \
+     | openssl x509 -noout -checkend $((TAGE * 86400)); then
+    echo "$(date): Zertifikat gilt noch mindestens $TAGE Tage"
+else
+    echo "$(date): WARNUNG: Zertifikat läuft bald ab oder ist nicht abrufbar"
+    notify-send -u critical "Zertifikat prüfen" "$DOMAIN: läuft in weniger als $TAGE Tagen ab oder ist nicht abrufbar"
+fi
+```
+`-checkend` erwartet Sekunden. Ein Tag hat 86400 Sekunden, `$((TAGE * 86400))` rechnet die 14 Tage um. Gilt das Zertifikat noch länger, endet `openssl` ohne Fehler, sonst mit Fehler. Auch wenn die Website gar nicht erreichbar ist, gibt es eine Warnung. Der `\` am Zeilenende bedeutet, dass der Befehl in der nächsten Zeile weitergeht.
+
+Wir machen das Skript ausführbar, testen es und tragen es mit `crontab -e` ein:
+```bash
+chmod +x ~/backup/zertifikat-pruefen.sh
+~/backup/zertifikat-pruefen.sh
+crontab -e
+```
+Diese Zeile prüft jeden Tag um 9:00 Uhr:
+```
+0 9 * * * $HOME/backup/zertifikat-pruefen.sh >> $HOME/backup/zertifikat.log 2>&1
+```
+
+### Zertifikat erneuern
+Kommt die Warnung, erneuern wir das Zertifikat auf dem Server mit demselben Befehl wie bei der Einrichtung. Certbot fragt dann wieder nach einem neuen TXT-Eintrag im DNS:
+```
+sudo certbot certonly --manual --preferred-challenges dns --cert-name wissen-ahrensburg.de -d wissen-ahrensburg.de -d '*.wissen-ahrensburg.de'
+```
+Danach laden wir NGINX neu, damit es das neue Zertifikat ausliefert:
+```
+sudo systemctl reload nginx
+```
+
 ## Weiterführende Links
 
 - [Ubuntu Server: Pakete installieren und verwalten](https://ubuntu.com/server/docs/how-to/software/package-management/): Erklärt `apt update` und `apt upgrade`.
@@ -650,3 +710,8 @@ Zu Backups, ebenfalls auf Englisch:
 
 - [rsync-Handbuch](https://download.samba.org/pub/rsync/rsync.1): Alle Optionen von `rsync`, auch zum Schrägstrich am Quellordner.
 - [crontab (Ubuntu-Handbuch)](https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html): Aufbau der Zeilen in der crontab.
+
+Zum Zertifikat, ebenfalls auf Englisch:
+
+- [Certbot: Managing certificates](https://eff-certbot.readthedocs.io/en/stable/using.html#managing-certificates): Zertifikate mit `certbot certificates` anzeigen.
+- [openssl-x509](https://docs.openssl.org/master/man1/openssl-x509/): Optionen wie `-enddate` und `-checkend`.
