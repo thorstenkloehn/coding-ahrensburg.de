@@ -271,6 +271,49 @@ sudo ufw status verbose
 ```
 Den Port von PostgreSQL (5432) öffnen wir nicht. Die Datenbank soll nur vom Server selbst erreichbar sein.
 
+## SSH mit Schlüsseln absichern
+Statt mit einem Passwort melden wir uns mit einem SSH-Schlüssel an. Ein Schlüssel lässt sich praktisch nicht erraten. Danach schalten wir die Anmeldung mit Passwort ganz ab.
+
+### Schlüssel erzeugen
+Den Schlüssel erzeugen wir auf dem **eigenen Rechner**, nicht auf dem Server:
+```bash
+ssh-keygen -t ed25519
+```
+Die Fragen nach dem Speicherort bestätigen wir mit Enter. Für den Schlüssel vergeben wir eine Passphrase. Dann entstehen zwei Dateien: ~/.ssh/id_ed25519 ist der private Schlüssel, er bleibt immer auf dem eigenen Rechner und wird nie weitergegeben. ~/.ssh/id_ed25519.pub ist der öffentliche Schlüssel, er kommt auf den Server.
+
+### Öffentlichen Schlüssel auf den Server kopieren
+Ebenfalls auf dem eigenen Rechner:
+```bash
+ssh-copy-id root@beispiel.de
+```
+Wir geben ein letztes Mal das Passwort des Servers ein. Danach testen wir die Anmeldung:
+```bash
+ssh root@beispiel.de
+```
+Fragt der Server jetzt nur noch nach der Passphrase des Schlüssels und nicht mehr nach dem Server-Passwort, hat es geklappt.
+
+### Anmeldung mit Passwort abschalten
+**Wichtig:** Diesen Schritt machen wir erst, wenn die Anmeldung mit Schlüssel funktioniert. Das Terminal mit der laufenden SSH-Verbindung lassen wir offen, bis alles getestet ist. Sonst sperren wir uns aus.
+
+Ubuntu liest zuerst die Dateien im Ordner /etc/ssh/sshd_config.d. Bei SSH gilt der erste Wert, der für eine Einstellung gefunden wird. Damit unsere Einstellungen Vorrang haben, beginnt der Dateiname mit `00`:
+```
+sudo nano /etc/ssh/sshd_config.d/00-haertung.conf
+```
+In die Datei geben wir folgenden Text ein:
+```
+# Keine Anmeldung mit Passwort
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+# root darf sich nur mit Schlüssel anmelden
+PermitRootLogin prohibit-password
+```
+Wir prüfen die Konfiguration und starten SSH neu:
+```
+sudo sshd -t
+sudo systemctl restart ssh
+```
+Meldet `sshd -t` nichts, ist die Konfiguration in Ordnung. Jetzt testen wir in einem **zweiten** Terminal, ob die Anmeldung mit Schlüssel noch klappt. Erst dann schließen wir das erste Terminal.
+
 ## SSH mit fail2ban schützen
 Im Internet versuchen Programme ständig, sich per SSH mit erratenen Passwörtern anzumelden. `fail2ban` liest die Anmeldeversuche mit. Scheitert eine IP-Adresse zu oft, sperrt `fail2ban` sie für eine bestimmte Zeit in der Firewall.
 ```
@@ -358,9 +401,10 @@ Zu PostgreSQL, ebenfalls auf Englisch:
 - [PostgreSQL: CREATE DATABASE](https://www.postgresql.org/docs/current/sql-createdatabase.html): Datenbank anlegen.
 - [PostgreSQL: Connections and Authentication](https://www.postgresql.org/docs/current/runtime-config-connection.html): Einstellungen wie `listen_addresses`.
 
-Zur Firewall und zu fail2ban, ebenfalls auf Englisch:
+Zur Firewall und zu SSH, ebenfalls auf Englisch:
 
 - [Ubuntu Server: Firewall](https://ubuntu.com/server/docs/how-to/security/firewalls): `ufw` einrichten, Regeln anlegen und prüfen.
+- [Ubuntu Server: OpenSSH server](https://ubuntu.com/server/docs/how-to/security/openssh-server): SSH-Schlüssel und Einstellungen in sshd_config.d.
 - [fail2ban auf GitHub](https://github.com/fail2ban/fail2ban): Quellcode und Dokumentation von `fail2ban`.
 
 Zu automatischen Updates, ebenfalls auf Englisch:
