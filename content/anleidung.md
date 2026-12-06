@@ -109,6 +109,23 @@ ssh-keygen -t ed25519
 ``` 
 ssh-copy-id root@beispiel.de
 ``` 
+
+Erstelle eine Datei mit geheim.env 
+```  
+mkdir -p ~/.geheim
+sudo nano ~/.geheim/geheim.env
+```  
+Geben Sie folgenden Text ein:
+
+```  
+DEPLOY_USER="admin"
+DOMAINE="ahrendburg.de"
+
+``` 
+
+chmod 600 ~/.geheim/geheim.env
+``` 
+
 Erstelle einen Ordner:
 ``` 
 mkdir -p /var/www/coding-ahrensburg.de
@@ -116,7 +133,81 @@ mkdir -p /var/www/coding-ahrensburg.de
 ## Website bauen, Beispiel: Build erstellen
 ```  
 #!/bin/sh
-set -e
+set -eu
+
+# Abhängigkeiten prüfen
+for cmd in zola rsync; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "Fehler: '$cmd' ist nicht installiert." >&2
+        exit 1
+    fi
+done
+
+# Prüfen, ob wir im Zola-Projektverzeichnis sind
+if [ ! -f "config.toml" ]; then
+    echo "Fehler: config.toml nicht gefunden. Bitte im Projektverzeichnis ausführen." >&2
+    exit 1
+fi
+
+# Env-Datei laden & Variablen prüfen
+ENV_FILE="$HOME/.geheim/geheim.env"
+if [ ! -f "$ENV_FILE" ]; then
+    echo "Fehler: $ENV_FILE nicht gefunden." >&2
+    exit 1
+fi
+. "$ENV_FILE"
+
+: "${DEPLOY_USER:?Fehler: DEPLOY_USER fehlt in $ENV_FILE}"
+: "${DOMAINE:?Fehler: DOMAINE fehlt in $ENV_FILE}"
+
+# Sauberer Neu-Build
+rm -rf public
 zola build
-rsync -avz --delete public/ root@sssswissen-ahrensburg.de:/var/www/coding-ahrensburg.de/
+
+# Sicherheitsnetz: Abbrechen, falls public/ leer ist
+if [ -z "$(ls -A public 2>/dev/null)" ]; then
+    echo "Fehler: public/ ist leer. Deploy abgebrochen." >&2
+    exit 1
+fi
+
+TARGET="${DEPLOY_USER}@${DOMAINE}:/var/www/coding-ahrensburg.de/"
+
+# 1. Trockenlauf (-c vergleicht Checksummen statt Zeitstempel)
+echo "=== Trockenlauf ==="
+rsync -avczn --delete public/ "$TARGET"
+
+# 2. Bestätigung einholen
+printf "\nÄnderungen so live schalten? (j/N): "
+read -r ANTWORT
+
+case "$ANTWORT" in
+    [jJyY]*)
+        echo "=== Live-Deploy ==="
+        rsync -avcz --delete public/ "$TARGET"
+        echo "Fertig!"
+        ;;
+    *)
+        echo "Abgebrochen. Auf dem Server wurde nichts geändert."
+        exit 0
+        ;;
+esac
 ``` 
+Passwort-Datei auf dem Server erstellen
+```  
+
+sudo apt update && sudo apt install -y apache2-utils
+sudo htpasswd -c /etc/nginx/.htpasswd dein_benutzername
+sudo chown root:www-data /etc/nginx/.htpasswd
+sudo chmod 640 /etc/nginx/.htpasswd
+``` 
+Buch passwortschützen
+```  
+location ^~ /Buch/ {
+        auth_basic "Geschützter Bereich";
+        auth_basic_user_file /etc/nginx/.htpasswd;
+        alias /var/www/geheim/buch;
+        try_files $uri $uri/ =404;
+    }
+
+``` 
+mdbook übertragen
