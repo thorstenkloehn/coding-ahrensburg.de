@@ -1,7 +1,7 @@
 +++
 title = "Schnellanleitung: Server mit NGINX und Let's Encrypt einrichten"
 description = "Kurzanleitung: Certbot, NGINX, SSL-Konfiguration, SSH-Schlüssel und Backup-Ordner auf einem Ubuntu-Server."
-path = "anleidung"
+path = "anleitung"
 +++
 ## Schnellanleitung
 
