@@ -144,8 +144,8 @@ for cmd in zola rsync; do
 done
 
 # Prüfen, ob wir im Zola-Projektverzeichnis sind
-if [ ! -f "config.toml" ]; then
-    echo "Fehler: config.toml nicht gefunden. Bitte im Projektverzeichnis ausführen." >&2
+if [ ! -f "zola.toml" ] && [ ! -f "config.toml" ]; then
+    echo "Fehler: zola.toml (oder config.toml) nicht gefunden. Bitte im Projektverzeichnis ausführen." >&2
     exit 1
 fi
 
@@ -210,4 +210,16 @@ location ^~ /Buch/ {
     }
 
 ``` 
+Alte Adresse dauerhaft weiterleiten (301), Beispiel: /anleidung auf /anleitung. Im HTTPS-Block vor `location /` einfügen:
+```
+location ~ ^/anleidung(/|$) {
+        return 301 /anleitung/;
+    }
+```
+Konfiguration prüfen, neu laden und testen:
+```
+sudo nginx -t
+sudo systemctl reload nginx
+curl -I https://coding-ahrensburg.de/anleidung
+```
 mdbook übertragen
