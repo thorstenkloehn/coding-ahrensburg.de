@@ -134,6 +134,48 @@ Der erste `server`-Block nimmt Aufrufe über Port 80 (HTTP, unverschlüsselt) an
 ### Weiterleitung von www und anderen Subdomains auf die Hauptdomain
 Der letzte `server`-Block antwortet auf `https://www.wissen-ahrensburg.de` und auf jede andere Subdomain, die keinen eigenen HTTPS-Block hat, zum Beispiel `https://blog.wissen-ahrensburg.de`. Er leitet dauerhaft auf `https://wissen-ahrensburg.de` weiter, der Pfad bleibt erhalten. So ist die Website nur unter einer Adresse erreichbar und erscheint nicht doppelt unter vielen Subdomains. Ohne diesen Block würde NGINX unbekannte Subdomains mit dem ersten HTTPS-Block beantworten und dort die Website zeigen. Auch dieser Block braucht das Zertifikat (`ssl.conf`), denn der Browser baut erst eine verschlüsselte Verbindung auf, bevor er die Weiterleitung erhält. Bekommt eine Subdomain später einen eigenen HTTPS-Block mit ihrem genauen Namen, gilt dieser Block für sie nicht mehr. Aufrufe über HTTP leitet schon der zweite Port-80-Block direkt auf die Hauptdomain weiter, siehe oben. Das Wildcard-Zertifikat deckt alle Subdomains ab. Damit `www` überhaupt auf den Server zeigt, braucht die Domain einen DNS-Eintrag für `www` (oder für `*`).
 
+### Subdomain mit eigenem Inhalt
+Soll eine Subdomain später eine eigene Website zeigen, zum Beispiel `blog.wissen-ahrensburg.de`, ergänzen wir in start.conf zwei Blöcke mit ihrem genauen Namen. Der Port-80-Block leitet auf dieselbe Subdomain mit `https://` weiter, nicht auf die Hauptdomain:
+```
+# HTTP: blog auf HTTPS weiterleiten
+server {
+    listen 80;
+    listen [::]:80;
+    server_name blog.wissen-ahrensburg.de;
+
+    access_log off;
+    error_log /dev/null crit;
+
+    return 301 https://$host$request_uri;
+}
+
+# HTTPS: die Website von blog
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name blog.wissen-ahrensburg.de;
+
+    include conf.d/ssl.conf;
+    include conf.d/sicherheit.conf;
+
+    access_log off;
+    error_log /dev/null crit;
+
+    root /var/www/blog.wissen-ahrensburg.de/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+}
+```
+Weil `blog.wissen-ahrensburg.de` ein genauer Name ist, nimmt NGINX diese Blöcke statt der Blöcke mit `*.wissen-ahrensburg.de`. Ohne den Port-80-Block würde `http://blog.wissen-ahrensburg.de` weiter auf die Hauptdomain umgeleitet. Das Wildcard-Zertifikat gilt auch für diese Subdomain. Den Ordner für die Inhalte legen wir mit `sudo mkdir -p /var/www/blog.wissen-ahrensburg.de/html` an.
+
 ### Keine Zugriffsprotokolle speichern
 NGINX schreibt sonst jeden Aufruf mit IP-Adresse in die Datei /var/log/nginx/access.log. Die Zeile `access_log off;` schaltet das ab. Sie steht in allen `server`-Blöcken, denn sie gilt immer nur für den Block, in dem sie steht. Das Fehlerprotokoll kann ebenfalls IP-Adressen enthalten. Die Zeile `error_log /dev/null crit;` schickt Fehlermeldungen nach /dev/null. Das ist ein Ort unter Linux, an dem alles sofort verworfen wird. So wird kein Fehlerprotokoll gespeichert. Auch diese Zeile steht in allen `server`-Blöcken, also auch in den Weiterleitungen. Der Nachteil: Bei Fehlern auf der Website sehen wir selbst keine Meldung mehr. Zur Fehlersuche können wir die Zeile vorübergehend auf `error_log /var/log/nginx/error.log;` ändern und die Datei danach wieder löschen. Wenn keine Logs gespeichert werden, muss das auch so in der [Datenschutzerklärung](@/datenschutz.md) stehen.
 
