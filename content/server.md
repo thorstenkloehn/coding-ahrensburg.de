@@ -674,6 +674,55 @@ Danach laden wir NGINX neu, damit es das neue Zertifikat ausliefert:
 sudo systemctl reload nginx
 ```
 
+### Automatisch erneuern mit DNS-Plugin
+Bequemer ist es, wenn Certbot den TXT-Eintrag selbst setzt. Dafür gibt es DNS-Plugins. Ein Plugin meldet sich über eine Schnittstelle (API) beim DNS-Anbieter an, legt den TXT-Eintrag an und löscht ihn danach wieder. Dann erneuert Certbot auch ein Wildcard-Zertifikat ohne uns.
+
+**Voraussetzung:** Der Anbieter, bei dem die DNS-Einträge der Domain liegen, muss eine solche API anbieten, und es muss ein Plugin dafür geben. Das fragen wir beim Anbieter nach. In den folgenden Befehlen steht `ANBIETER` als Platzhalter für den Namen des Plugins.
+
+**Plugin installieren:** Weil wir Certbot als Snap installiert haben, installieren wir auch das Plugin als Snap. Mit dem ersten Befehl erlauben wir Plugins, mit denselben Rechten wie Certbot zu laufen:
+```
+sudo snap set certbot trust-plugin-with-root=ok
+sudo snap install certbot-dns-ANBIETER
+```
+**Zugangsdaten hinterlegen:** Das Plugin braucht die Zugangsdaten zur API des Anbieters. Wir legen sie in einer Datei ab, die nur `root` lesen darf:
+```
+sudo mkdir -p /root/.secrets/certbot
+sudo nano /root/.secrets/certbot/ANBIETER.ini
+sudo chmod 600 /root/.secrets/certbot/ANBIETER.ini
+```
+Was genau in die Datei gehört, zum Beispiel ein API-Schlüssel, steht in der Anleitung des jeweiligen Plugins. Mit diesen Zugangsdaten kann man die DNS-Einträge der Domain ändern. Sie gehören deshalb nicht in Git und nicht in ein ungeschütztes Backup.
+
+**Zertifikat einmal mit dem Plugin holen:** Statt `--manual` geben wir das Plugin und die Datei mit den Zugangsdaten an:
+```
+sudo certbot certonly --dns-ANBIETER --dns-ANBIETER-credentials /root/.secrets/certbot/ANBIETER.ini --cert-name wissen-ahrensburg.de -d wissen-ahrensburg.de -d '*.wissen-ahrensburg.de'
+```
+Certbot merkt sich dabei, dass dieses Zertifikat mit dem Plugin erneuert wird. Manche Plugins von anderen Entwicklern verwenden etwas andere Optionen. Auch das steht in ihrer Anleitung.
+
+**NGINX nach jeder Erneuerung neu laden:** Certbot führt Skripte im Ordner /etc/letsencrypt/renewal-hooks/deploy nach jeder erfolgreichen Erneuerung aus. Dort legen wir ein Skript an:
+```
+sudo nano /etc/letsencrypt/renewal-hooks/deploy/nginx-neu-laden.sh
+```
+In die Datei geben wir folgenden Text ein:
+```bash
+#!/bin/bash
+systemctl reload nginx
+```
+Und machen es ausführbar:
+```
+sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/nginx-neu-laden.sh
+```
+**Erneuerung testen:** Mit `--dry-run` spielt Certbot die Erneuerung gegen einen Testserver durch, ohne das echte Zertifikat zu ändern:
+```
+sudo certbot renew --dry-run
+```
+Läuft der Test durch, erneuert Certbot das Zertifikat künftig selbst. Den Zeitplan dafür legt die Snap-Installation automatisch an. Wir sehen ihn mit:
+```
+systemctl list-timers
+```
+Das Skript zur Überwachung der Laufzeit lassen wir trotzdem laufen. Es warnt uns, falls die automatische Erneuerung einmal scheitert.
+
+**Wenn der Anbieter keine API hat:** Let's Encrypt folgt bei der Prüfung auch CNAME-Einträgen. Man kann deshalb nur den Eintrag `_acme-challenge.wissen-ahrensburg.de` per CNAME an einen anderen DNS-Anbieter mit API weiterleiten und dort das Plugin verwenden. Die übrigen DNS-Einträge bleiben beim bisherigen Anbieter.
+
 ## Weiterführende Links
 
 - [Ubuntu Server: Pakete installieren und verwalten](https://ubuntu.com/server/docs/how-to/software/package-management/): Erklärt `apt update` und `apt upgrade`.
@@ -715,3 +764,6 @@ Zum Zertifikat, ebenfalls auf Englisch:
 
 - [Certbot: Managing certificates](https://eff-certbot.readthedocs.io/en/stable/using.html#managing-certificates): Zertifikate mit `certbot certificates` anzeigen.
 - [openssl-x509](https://docs.openssl.org/master/man1/openssl-x509/): Optionen wie `-enddate` und `-checkend`.
+- [Certbot: Anleitung für Wildcard-Zertifikate mit Snap](https://certbot.eff.org/instructions?ws=nginx&os=snap&tab=wildcard): DNS-Plugin installieren und automatische Erneuerung testen.
+- [Certbot: Third-party plugins](https://eff-certbot.readthedocs.io/en/stable/using.html#third-party-plugins): Liste von DNS-Plugins anderer Entwickler.
+- [Let's Encrypt: Challenge Types](https://letsencrypt.org/docs/challenge-types/): Die DNS-Prüfung und das Weiterleiten per CNAME.
