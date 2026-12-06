@@ -9,6 +9,9 @@ sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
 sudo certbot certonly --standalone --cert-name wissen-ahrensburg.de -d coding-ahrensburg.de -d www.coding-ahrensburg.de -d coding-thorsten.de -d www.coding-thorsten.de -d wissen-ahrensburg.de -d www.wissen-ahrensburg.de
 sudo apt install nginx-full
 sudo rm /etc/nginx/sites-enabled/default
+echo -e '#!/bin/sh\nsystemctl stop nginx' | sudo tee /etc/letsencrypt/renewal-hooks/pre/nginx.sh
+echo -e '#!/bin/sh\nsystemctl start nginx' | sudo tee /etc/letsencrypt/renewal-hooks/post/nginx.sh
+sudo chmod +x /etc/letsencrypt/renewal-hooks/pre/nginx.sh /etc/letsencrypt/renewal-hooks/post/nginx.sh
 sudo certbot renew --dry-run
 ```  
 Wir erstellen eine Datei ssl.conf im Ordner /etc/nginx/conf.d.
@@ -17,7 +20,7 @@ sudo nano /etc/nginx/conf.d/ssl.conf
 ```
 In die Datei geben wir folgenden Text ein:
 ``` 
-# Wildcard-Zertifikat für wissen-ahrensburg.de und *.wissen-ahrensburg.de
+# Zertifikat für coding-ahrensburg.de, coding-thorsten.de und wissen-ahrensburg.de (jeweils mit www)
 ssl_certificate     /etc/letsencrypt/live/wissen-ahrensburg.de/fullchain.pem;
 ssl_certificate_key /etc/letsencrypt/live/wissen-ahrensburg.de/privkey.pem;
 ``` 
@@ -92,3 +95,17 @@ server {
         deny all;
     }
 }
+```
+### SSH-Schlüssel erstellen auf lokalem Rechner
+``` 
+ssh-keygen -t ed25519
+``` 
+### Öffentlichen Schlüssel auf den Server kopieren
+``` 
+ssh-copy-id root@beispiel.de
+``` 
+Erstelle einen Ordner:
+``` 
+mkdir -p /var/www/coding-ahrensburg.de
+```
+
