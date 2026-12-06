@@ -271,6 +271,36 @@ sudo ufw status verbose
 ```
 Den Port von PostgreSQL (5432) öffnen wir nicht. Die Datenbank soll nur vom Server selbst erreichbar sein.
 
+## SSH mit fail2ban schützen
+Im Internet versuchen Programme ständig, sich per SSH mit erratenen Passwörtern anzumelden. `fail2ban` liest die Anmeldeversuche mit. Scheitert eine IP-Adresse zu oft, sperrt `fail2ban` sie für eine bestimmte Zeit in der Firewall.
+```
+sudo apt install fail2ban
+```
+Unter Ubuntu ist der Schutz für SSH nach der Installation schon eingeschaltet. Das steht in der Datei /etc/fail2ban/jail.d/defaults-debian.conf. Eigene Einstellungen schreiben wir nicht in die Datei jail.conf, denn sie wird bei Updates überschrieben. Wir legen dafür die Datei jail.local an:
+```
+sudo nano /etc/fail2ban/jail.local
+```
+In die Datei geben wir folgenden Text ein:
+```
+[sshd]
+enabled  = true
+# Nach 5 Fehlversuchen ...
+maxretry = 5
+# ... innerhalb von 10 Minuten ...
+findtime = 10m
+# ... wird die IP-Adresse 1 Stunde gesperrt
+bantime  = 1h
+```
+Wir starten `fail2ban` neu und prüfen, ob der Schutz für SSH läuft:
+```
+sudo systemctl restart fail2ban
+sudo fail2ban-client status sshd
+```
+Die Ausgabe zeigt, wie viele Fehlversuche es gab und welche IP-Adressen gerade gesperrt sind. Haben wir uns selbst ausgesperrt, können wir die Sperre von einem anderen Anschluss aus aufheben. `203.0.113.5` ersetzen wir durch die gesperrte IP-Adresse:
+```
+sudo fail2ban-client set sshd unbanip 203.0.113.5
+```
+
 ## Weiterführende Links
 
 - [Ubuntu Server: Pakete installieren und verwalten](https://ubuntu.com/server/docs/how-to/software/package-management/): Erklärt `apt update` und `apt upgrade`.
@@ -292,6 +322,7 @@ Zu PostgreSQL, ebenfalls auf Englisch:
 - [PostgreSQL: CREATE DATABASE](https://www.postgresql.org/docs/current/sql-createdatabase.html): Datenbank anlegen.
 - [PostgreSQL: Connections and Authentication](https://www.postgresql.org/docs/current/runtime-config-connection.html): Einstellungen wie `listen_addresses`.
 
-Zur Firewall, ebenfalls auf Englisch:
+Zur Firewall und zu fail2ban, ebenfalls auf Englisch:
 
 - [Ubuntu Server: Firewall](https://ubuntu.com/server/docs/how-to/security/firewalls): `ufw` einrichten, Regeln anlegen und prüfen.
+- [fail2ban auf GitHub](https://github.com/fail2ban/fail2ban): Quellcode und Dokumentation von `fail2ban`.
