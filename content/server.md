@@ -422,11 +422,34 @@ ssh root@beispiel.de "sudo -u postgres pg_dump beispiel" > ~/backup/server/beisp
 ### Backup sicher aufbewahren
 Das Backup enthält den privaten Schlüssel der Zertifikate und alle Daten der Datenbank. Wir bewahren es deshalb nur auf einem verschlüsselten Datenträger auf und geben es nicht weiter. Ein Backup ist nur etwas wert, wenn es sich zurückspielen lässt. Wir prüfen deshalb ab und zu, ob die Dateien vollständig sind.
 
-Zum Zurückspielen tauschen wir bei `rsync` Quelle und Ziel. Diese Zeile kopiert zum Beispiel die Websites zurück auf den Server:
+### Dateien wiederherstellen
+Zum Zurückspielen tauschen wir bei `rsync` Quelle und Ziel. Alle Befehle geben wir auf dem eigenen Rechner ein. Diesmal steht hinter dem Quellordner ein Schrägstrich, damit nur der Inhalt in den vorhandenen Ordner auf dem Server kopiert wird.
+
+Zuerst machen wir mit `-n` einen Testlauf. `rsync` zeigt dann nur, welche Dateien es überschreiben würde:
+```bash
+rsync -avzn --chown=root:root ~/backup/server/www/ root@beispiel.de:/var/www/
+```
+Stimmt die Liste, spielen wir die Dateien ohne `-n` zurück. Wir nehmen nur die Zeilen, die wir wirklich brauchen:
 ```bash
 rsync -avz --chown=root:root ~/backup/server/www/ root@beispiel.de:/var/www/
+rsync -avz --chown=root:root ~/backup/server/nginx/ root@beispiel.de:/etc/nginx/
+rsync -avz --chown=root:root ~/backup/server/letsencrypt/ root@beispiel.de:/etc/letsencrypt/
+rsync -avz --chown=root:root ~/backup/server/sshd_config.d/ root@beispiel.de:/etc/ssh/sshd_config.d/
+rsync -avz --chown=root:root ~/backup/server/jail.local root@beispiel.de:/etc/fail2ban/jail.local
 ```
-`--chown=root:root` sorgt dafür, dass die Dateien auf dem Server wieder `root` gehören und nicht dem Benutzer des eigenen Rechners.
+`--chown=root:root` sorgt dafür, dass die Dateien auf dem Server wieder `root` gehören und nicht dem Benutzer des eigenen Rechners. `-a` behält die Rechte bei. So bleiben die privaten Schlüssel der Zertifikate nur für `root` lesbar.
+
+**Danach die Dienste neu laden.** Neue Konfigurationsdateien wirken erst, wenn der Dienst sie neu einliest. Wir melden uns auf dem Server an und prüfen vorher jeweils die Konfiguration:
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+sudo sshd -t
+sudo systemctl restart ssh
+sudo systemctl restart fail2ban
+```
+**Vorsicht bei SSH:** Nach dem Zurückspielen von sshd_config.d lassen wir die laufende Verbindung offen und testen die Anmeldung in einem zweiten Terminal, wie im Abschnitt zu den SSH-Schlüsseln beschrieben.
+
+Auf einem neuen Server installieren wir zuerst NGINX, Certbot und fail2ban wie oben beschrieben und spielen erst dann die Dateien zurück. Die Zertifikate in /etc/letsencrypt lassen sich danach mit Certbot wie gewohnt erneuern, denn die Einstellungen dafür liegen im selben Ordner.
 
 ### Datenbank wiederherstellen
 Eine Sicherung aus `pg_dump` spielen wir mit `psql` zurück. Alle Befehle geben wir auf dem eigenen Rechner ein. `beispiel` ist wie oben der Name der Datenbank und des Datenbankbenutzers.
