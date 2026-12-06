@@ -526,6 +526,19 @@ In die Datei geben wir folgenden Text ein:
 # Bei einem Fehler sofort abbrechen
 set -e
 
+# Damit cron Meldungen auf dem Desktop anzeigen kann
+export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+
+# Fehler ins Protokoll schreiben, auf dem Desktop melden und abbrechen
+fehler() {
+    echo "$(date): FEHLER: $1"
+    notify-send -u critical "Backup fehlgeschlagen" "$1"
+    exit 1
+}
+
+# Bricht ein Befehl ab, zum Beispiel rsync oder ssh, wird fehler aufgerufen
+trap 'fehler "Befehl in Zeile $LINENO ist fehlgeschlagen"' ERR
+
 SERVER="root@beispiel.de"
 SCHLUESSEL="$HOME/.ssh/backup_server"
 ZIEL="$HOME/backup/server"
@@ -543,16 +556,14 @@ ssh -i "$SCHLUESSEL" "$SERVER" "sudo -u postgres pg_dump beispiel" > "$DATEI"
 
 # Prüfen: Ist die Datenbank-Sicherung vollständig?
 if ! grep -q "PostgreSQL database dump complete" "$DATEI"; then
-    echo "$(date): FEHLER: Datenbank-Sicherung unvollständig"
     mv "$DATEI" "$DATEI.fehlerhaft"
-    exit 1
+    fehler "Datenbank-Sicherung unvollständig"
 fi
 
 # Prüfen: Sind wichtige Dateien im Backup?
 for PFAD in nginx/nginx.conf nginx/conf.d/start.conf letsencrypt/live/wissen-ahrensburg.de/fullchain.pem; do
     if [ ! -s "$ZIEL/$PFAD" ]; then
-        echo "$(date): FEHLER: $PFAD fehlt oder ist leer"
-        exit 1
+        fehler "$PFAD fehlt oder ist leer"
     fi
 done
 
@@ -568,6 +579,21 @@ Das Skript prüft das Backup auch selbst:
 * `[ ! -s … ]` ist wahr, wenn eine Datei fehlt oder leer ist. So merken wir, wenn zum Beispiel die NGINX-Konfiguration oder das Zertifikat nicht mitgekommen ist.
 * Alte Sicherungen löscht das Skript erst, wenn alle Prüfungen bestanden sind. Ein fehlerhaftes Backup verdrängt also keine guten.
 * Jeder Lauf schreibt eine Zeile mit Datum, entweder `Backup erfolgreich` oder `FEHLER: …`.
+
+**Benachrichtigung bei Fehlern:** Schlägt das Backup fehl, zeigt das Skript eine Meldung auf dem Desktop an. Das erledigt die Funktion `fehler`. Sie schreibt den Fehler ins Protokoll, zeigt ihn mit `notify-send` an und bricht das Skript ab.
+* `trap '…' ERR` ruft `fehler` auch dann auf, wenn ein Befehl wie `rsync` oder `ssh` scheitert, zum Beispiel weil der Server nicht erreichbar ist. `$LINENO` ist die Zeile im Skript, in der es passiert ist.
+* `-u critical` sorgt dafür, dass die Meldung nicht von selbst verschwindet.
+* `cron` läuft ohne Verbindung zum Desktop. Die Zeile mit `DBUS_SESSION_BUS_ADDRESS` sagt `notify-send`, wo die Desktop-Sitzung des Benutzers zu finden ist.
+
+`notify-send` gehört unter Ubuntu zum Paket `libnotify-bin`. Fehlt es, installieren wir es:
+```bash
+sudo apt install libnotify-bin
+```
+Ob die Meldung ankommt, testen wir einmal von Hand:
+```bash
+notify-send -u critical "Backup fehlgeschlagen" "Test"
+```
+Die Meldung erscheint nur, wenn wir zu der Zeit am Rechner angemeldet sind. Läuft das Backup gar nicht, weil der Rechner aus war, gibt es auch keine Meldung. Ein Blick ins Protokoll lohnt sich deshalb trotzdem ab und zu.
 
 Wir machen das Skript ausführbar und testen es einmal von Hand:
 ```bash
