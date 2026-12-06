@@ -247,6 +247,30 @@ Jeder SQL-Befehl endet mit einem Semikolon. Mit `\q` (ohne Semikolon) verlassen 
 PostgreSQL nimmt standardmäßig nur Verbindungen vom eigenen Server an (`listen_addresses = 'localhost'`). Das lassen wir so, denn die Anwendung läuft auf demselben Server. So ist die Datenbank aus dem Internet nicht erreichbar.
 
 
+## Firewall mit ufw
+Eine Firewall lässt nur die Verbindungen durch, die wir ausdrücklich erlauben. Unter Ubuntu nehmen wir dafür `ufw` (Uncomplicated Firewall). Meist ist es schon installiert, sonst:
+```
+sudo apt install ufw
+```
+**Wichtig:** Zuerst erlauben wir SSH (Port 22). Schalten wir die Firewall ohne diese Regel ein, sperren wir uns selbst aus und kommen nicht mehr per `ssh` auf den Server.
+```
+sudo ufw allow 22/tcp
+```
+Danach erlauben wir HTTP (Port 80) und HTTPS (Port 443) für NGINX:
+```
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+```
+Jetzt schalten wir die Firewall ein. Die Rückfrage beantworten wir mit `y`:
+```
+sudo ufw enable
+```
+Alle anderen eingehenden Verbindungen werden nun abgewiesen. Welche Regeln gelten, zeigt:
+```
+sudo ufw status verbose
+```
+Den Port von PostgreSQL (5432) öffnen wir nicht. Die Datenbank soll nur vom Server selbst erreichbar sein.
+
 ## Weiterführende Links
 
 - [Ubuntu Server: Pakete installieren und verwalten](https://ubuntu.com/server/docs/how-to/software/package-management/): Erklärt `apt update` und `apt upgrade`.
@@ -267,3 +291,7 @@ Zu PostgreSQL, ebenfalls auf Englisch:
 - [PostgreSQL: CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html): Datenbankbenutzer anlegen.
 - [PostgreSQL: CREATE DATABASE](https://www.postgresql.org/docs/current/sql-createdatabase.html): Datenbank anlegen.
 - [PostgreSQL: Connections and Authentication](https://www.postgresql.org/docs/current/runtime-config-connection.html): Einstellungen wie `listen_addresses`.
+
+Zur Firewall, ebenfalls auf Englisch:
+
+- [Ubuntu Server: Firewall](https://ubuntu.com/server/docs/how-to/security/firewalls): `ufw` einrichten, Regeln anlegen und prüfen.
