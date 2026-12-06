@@ -380,6 +380,54 @@ Unattended-Upgrade::Automatic-Reboot-Time "04:00";
 ```
 Dann startet der Server nur, wenn ein Neustart nötig ist, und zwar um 4 Uhr nachts. Während des Neustarts ist die Website kurz nicht erreichbar.
 
+## Backups mit rsync
+Auf einem eigenen Server sind wir selbst für Backups zuständig. Wir holen die wichtigen Dateien regelmäßig mit `rsync` auf den **eigenen Rechner**. So bleibt eine Kopie erhalten, auch wenn der Server ausfällt. `rsync` überträgt beim nächsten Mal nur, was sich geändert hat. Es ist unter Ubuntu meist schon installiert, sonst auf beiden Rechnern:
+```
+sudo apt install rsync
+```
+
+### Was gesichert wird
+* /var/www: die Dateien der Websites
+* /etc/nginx: die Konfiguration von NGINX
+* /etc/letsencrypt: die Zertifikate
+* /etc/ssh/sshd_config.d und /etc/fail2ban/jail.local: unsere Einstellungen
+* die Datenbanken von PostgreSQL
+
+### Dateien sichern
+Die Befehle geben wir auf dem eigenen Rechner ein. Zuerst legen wir einen Ordner für das Backup an:
+```bash
+mkdir -p ~/backup/server
+```
+Dann holen wir die Ordner vom Server:
+```bash
+rsync -avz root@beispiel.de:/var/www ~/backup/server/
+rsync -avz root@beispiel.de:/etc/nginx ~/backup/server/
+rsync -avz root@beispiel.de:/etc/letsencrypt ~/backup/server/
+rsync -avz root@beispiel.de:/etc/ssh/sshd_config.d ~/backup/server/
+rsync -avz root@beispiel.de:/etc/fail2ban/jail.local ~/backup/server/
+```
+Was die Optionen bedeuten:
+* `-a` (Archiv) überträgt Unterordner und behält Rechte, Zeiten und Verknüpfungen bei.
+* `-v` zeigt, welche Dateien übertragen werden.
+* `-z` komprimiert die Daten bei der Übertragung.
+
+Steht hinter dem Quellordner kein Schrägstrich (`/var/www`), legt `rsync` im Ziel einen Ordner `www` an. Mit Schrägstrich (`/var/www/`) würde nur der Inhalt kopiert. Mit der Option `-n` macht `rsync` einen Testlauf und zeigt nur, was es tun würde.
+
+### Datenbank sichern
+Eine laufende Datenbank sichern wir nicht durch Kopieren ihrer Dateien, sondern mit `pg_dump`. Der Befehl schreibt den Inhalt der Datenbank als SQL-Text. Auch diesen Befehl geben wir auf dem eigenen Rechner ein. `beispiel` ist der Name der Datenbank:
+```bash
+ssh root@beispiel.de "sudo -u postgres pg_dump beispiel" > ~/backup/server/beispiel.sql
+```
+
+### Backup sicher aufbewahren
+Das Backup enthält den privaten Schlüssel der Zertifikate und alle Daten der Datenbank. Wir bewahren es deshalb nur auf einem verschlüsselten Datenträger auf und geben es nicht weiter. Ein Backup ist nur etwas wert, wenn es sich zurückspielen lässt. Wir prüfen deshalb ab und zu, ob die Dateien vollständig sind.
+
+Zum Zurückspielen tauschen wir bei `rsync` Quelle und Ziel. Diese Zeile kopiert zum Beispiel die Websites zurück auf den Server:
+```bash
+rsync -avz --chown=root:root ~/backup/server/www/ root@beispiel.de:/var/www/
+```
+`--chown=root:root` sorgt dafür, dass die Dateien auf dem Server wieder `root` gehören und nicht dem Benutzer des eigenen Rechners.
+
 ## Weiterführende Links
 
 - [Ubuntu Server: Pakete installieren und verwalten](https://ubuntu.com/server/docs/how-to/software/package-management/): Erklärt `apt update` und `apt upgrade`.
@@ -400,6 +448,7 @@ Zu PostgreSQL, ebenfalls auf Englisch:
 - [PostgreSQL: CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html): Datenbankbenutzer anlegen.
 - [PostgreSQL: CREATE DATABASE](https://www.postgresql.org/docs/current/sql-createdatabase.html): Datenbank anlegen.
 - [PostgreSQL: Connections and Authentication](https://www.postgresql.org/docs/current/runtime-config-connection.html): Einstellungen wie `listen_addresses`.
+- [PostgreSQL: SQL Dump](https://www.postgresql.org/docs/current/backup-dump.html): Datenbank mit `pg_dump` sichern und zurückspielen.
 
 Zur Firewall und zu SSH, ebenfalls auf Englisch:
 
@@ -410,3 +459,7 @@ Zur Firewall und zu SSH, ebenfalls auf Englisch:
 Zu automatischen Updates, ebenfalls auf Englisch:
 
 - [Ubuntu Server: Automatic updates](https://ubuntu.com/server/docs/how-to/software/automatic-updates): Einstellungen von `unattended-upgrades`, Neustart und Testlauf.
+
+Zu Backups, ebenfalls auf Englisch:
+
+- [rsync-Handbuch](https://download.samba.org/pub/rsync/rsync.1): Alle Optionen von `rsync`, auch zum Schrägstrich am Quellordner.
