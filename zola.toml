@@ -21,5 +21,6 @@ menu = [
     { name = "Datenschutzerklärung", url = "/datenschutz"},
     { name = "Voraussetzungen", url ="/voraussetzungen"},
     { name = "Server installieren", url = "/server" },
+    { name = "Anleitung",url = "/anleidung"},
 ]
 # Put all your custom variables here
