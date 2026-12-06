@@ -480,6 +480,32 @@ ssh root@beispiel.de "sudo -u postgres vacuumdb --analyze-only beispiel"
 ```
 Danach starten wir die Anwendungen wieder.
 
+### Wiederherstellung testen
+Ob ein Backup taugt, wissen wir erst, wenn wir es zurückgespielt haben. Das testen wir regelmäßig, zum Beispiel einmal im Monat, ohne die laufende Website oder die echte Datenbank anzufassen. Alle Befehle geben wir auf dem eigenen Rechner ein.
+
+**Dateien vergleichen:** `rsync` kann im Testlauf zeigen, wo sich Backup und Server unterscheiden. `-c` vergleicht dabei den Inhalt jeder Datei und nicht nur Größe und Datum:
+```bash
+rsync -avznc root@beispiel.de:/var/www/ ~/backup/server/www/
+rsync -avznc root@beispiel.de:/etc/nginx/ ~/backup/server/nginx/
+rsync -avznc root@beispiel.de:/etc/letsencrypt/ ~/backup/server/letsencrypt/
+```
+Wegen `-n` wird nichts kopiert. Listet `rsync` keine Dateien auf, ist das Backup auf dem Stand des Servers. Werden Dateien aufgelistet, haben sie sich seit dem letzten Backup geändert oder fehlen im Backup.
+
+**Datenbank in eine Test-Datenbank einspielen:** Wir spielen die Sicherung nicht in die echte Datenbank, sondern in eine neue Datenbank `beispiel_test`:
+```bash
+ssh root@beispiel.de "sudo -u postgres createdb -T template0 -O beispiel beispiel_test"
+ssh root@beispiel.de "sudo -u postgres psql -X -1 --set ON_ERROR_STOP=on beispiel_test" < ~/backup/server/beispiel-2026-12-06.sql
+```
+Läuft der zweite Befehl ohne Fehlermeldung durch, lässt sich die Sicherung einspielen. Dann sehen wir nach, ob die Tabellen da sind:
+```bash
+ssh root@beispiel.de "sudo -u postgres psql -d beispiel_test -c '\dt'"
+```
+`\dt` listet alle Tabellen auf. Sie sollten dieselben sein wie in der echten Datenbank. Zum Schluss löschen wir die Test-Datenbank wieder:
+```bash
+ssh root@beispiel.de "sudo -u postgres dropdb beispiel_test"
+```
+Klappt einer der Schritte nicht, ist das Backup unvollständig. Dann suchen wir den Fehler, bevor wir das Backup wirklich brauchen.
+
 ### Backups automatisch mit cron
 Damit wir das Backup nicht vergessen, lassen wir es jede Nacht automatisch laufen. Das übernimmt `cron` auf dem **eigenen Rechner**. Der Rechner muss dafür zu dieser Zeit eingeschaltet sein, sonst fällt das Backup für diese Nacht aus.
 
