@@ -137,6 +137,19 @@ Der letzte `server`-Block antwortet auf `https://www.wissen-ahrensburg.de` und a
 ### Keine Zugriffsprotokolle speichern
 NGINX schreibt sonst jeden Aufruf mit IP-Adresse in die Datei /var/log/nginx/access.log. Die Zeile `access_log off;` schaltet das ab. Sie steht in allen `server`-Blöcken, denn sie gilt immer nur für den Block, in dem sie steht. Das Fehlerprotokoll kann ebenfalls IP-Adressen enthalten. Die Zeile `error_log /dev/null crit;` schickt Fehlermeldungen nach /dev/null. Das ist ein Ort unter Linux, an dem alles sofort verworfen wird. So wird kein Fehlerprotokoll gespeichert. Auch diese Zeile steht in allen `server`-Blöcken, also auch in den Weiterleitungen. Der Nachteil: Bei Fehlern auf der Website sehen wir selbst keine Meldung mehr. Zur Fehlersuche können wir die Zeile vorübergehend auf `error_log /var/log/nginx/error.log;` ändern und die Datei danach wieder löschen. Wenn keine Logs gespeichert werden, muss das auch so in der [Datenschutzerklärung](@/datenschutz.md) stehen.
 
+Zur Sicherheit schalten wir die Zugriffsprotokolle auch in der Hauptdatei /etc/nginx/nginx.conf ab. Die Einstellung dort gilt für jeden `server`-Block, auch für einen, den wir später anlegen und in dem wir `access_log off;` vergessen.
+```
+sudo nano /etc/nginx/nginx.conf
+```
+Im Bereich `http { … }` suchen wir die Zeile:
+```
+access_log /var/log/nginx/access.log;
+```
+und ändern sie in:
+```
+access_log off;
+```
+
 Wir prüfen die Konfiguration und laden NGINX neu:
 ```
 sudo nginx -t
