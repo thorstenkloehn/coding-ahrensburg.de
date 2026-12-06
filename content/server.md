@@ -68,6 +68,17 @@ server {
     return 301 https://$host$request_uri;
 }
 
+# HTTP: www direkt auf die Hauptdomain weiterleiten
+server {
+    listen 80;
+    listen [::]:80;
+    server_name www.wissen-ahrensburg.de;
+
+    access_log off;
+
+    return 301 https://wissen-ahrensburg.de$request_uri;
+}
+
 # HTTPS: die Website
 server {
     listen 443 ssl;
@@ -115,10 +126,10 @@ server {
 ``` 
 
 ### Weiterleitung von HTTP auf HTTPS
-Der erste `server`-Block nimmt Aufrufe über Port 80 (HTTP, unverschlüsselt) an. Mit `return 301` schickt er den Browser dauerhaft zur gleichen Adresse mit `https://`. `$host` ist der aufgerufene Domainname, `$request_uri` der Pfad mit allen Parametern. So landet zum Beispiel `http://wissen-ahrensburg.de/server/` auf `https://wissen-ahrensburg.de/server/`. Bei `server_name` steht neben der Domain auch `*.wissen-ahrensburg.de`. Der Stern steht für jede Subdomain, zum Beispiel `www` oder `blog`. Damit werden auch `http://www.wissen-ahrensburg.de` und andere Subdomains auf HTTPS weitergeleitet. Das Wildcard-Zertifikat deckt diese Subdomains ab. Für jede Subdomain, die eigene Inhalte zeigen soll, legen wir später einen eigenen HTTPS-Block mit ihrem Namen bei `server_name` an.
+Der erste `server`-Block nimmt Aufrufe über Port 80 (HTTP, unverschlüsselt) an. Mit `return 301` schickt er den Browser dauerhaft zur gleichen Adresse mit `https://`. `$host` ist der aufgerufene Domainname, `$request_uri` der Pfad mit allen Parametern. So landet zum Beispiel `http://wissen-ahrensburg.de/server/` auf `https://wissen-ahrensburg.de/server/`. Bei `server_name` steht neben der Domain auch `*.wissen-ahrensburg.de`. Der Stern steht für jede Subdomain, zum Beispiel `www` oder `blog`. Damit werden auch Subdomains wie `http://blog.wissen-ahrensburg.de` auf HTTPS weitergeleitet. Für `www` gibt es einen eigenen Block, siehe unten. Das Wildcard-Zertifikat deckt diese Subdomains ab. Für jede Subdomain, die eigene Inhalte zeigen soll, legen wir später einen eigenen HTTPS-Block mit ihrem Namen bei `server_name` an.
 
 ### Weiterleitung von www auf die Hauptdomain
-Der letzte `server`-Block antwortet auf `https://www.wissen-ahrensburg.de` und leitet dauerhaft auf `https://wissen-ahrensburg.de` weiter, der Pfad bleibt erhalten. So ist die Website nur unter einer Adresse erreichbar. Auch dieser Block braucht das Zertifikat (`ssl.conf`), denn der Browser baut erst eine verschlüsselte Verbindung auf, bevor er die Weiterleitung erhält. Ein Aufruf von `http://www.wissen-ahrensburg.de` geht also zuerst auf `https://www.wissen-ahrensburg.de` und dann auf die Hauptdomain. Der Block steht nach dem Block der Website, weil NGINX Subdomains ohne eigenen Block mit dem ersten HTTPS-Block beantwortet. Damit `www` überhaupt auf den Server zeigt, braucht die Domain einen DNS-Eintrag für `www` (oder für `*`).
+Der letzte `server`-Block antwortet auf `https://www.wissen-ahrensburg.de` und leitet dauerhaft auf `https://wissen-ahrensburg.de` weiter, der Pfad bleibt erhalten. So ist die Website nur unter einer Adresse erreichbar. Auch dieser Block braucht das Zertifikat (`ssl.conf`), denn der Browser baut erst eine verschlüsselte Verbindung auf, bevor er die Weiterleitung erhält. Der Block steht nach dem Block der Website, weil NGINX Subdomains ohne eigenen Block mit dem ersten HTTPS-Block beantwortet. Für Aufrufe über HTTP gibt es einen eigenen Block auf Port 80 mit `server_name www.wissen-ahrensburg.de`. Er leitet `http://www.wissen-ahrensburg.de` in einem Schritt direkt auf `https://wissen-ahrensburg.de` weiter. Obwohl `*.wissen-ahrensburg.de` auch auf `www` passt, nimmt NGINX diesen Block, denn ein genauer Name hat bei `server_name` Vorrang vor einem Namen mit Stern. Damit `www` überhaupt auf den Server zeigt, braucht die Domain einen DNS-Eintrag für `www` (oder für `*`).
 
 ### Keine Zugriffsprotokolle speichern
 NGINX schreibt sonst jeden Aufruf mit IP-Adresse in die Datei /var/log/nginx/access.log. Die Zeile `access_log off;` schaltet das ab. Sie steht in allen `server`-Blöcken, denn sie gilt immer nur für den Block, in dem sie steht. Das Fehlerprotokoll kann ebenfalls IP-Adressen enthalten. Mit `error_log /var/log/nginx/error.log crit;` landen dort nur noch schwere Fehler. Wenn keine Logs gespeichert werden, muss das auch so in der [Datenschutzerklärung](@/datenschutz.md) stehen.
