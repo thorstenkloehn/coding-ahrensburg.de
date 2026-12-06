@@ -123,6 +123,7 @@ DOMAINE="ahrendburg.de"
 
 ``` 
 
+```
 chmod 600 ~/.geheim/geheim.env
 ``` 
 
