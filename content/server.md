@@ -57,6 +57,17 @@ sudo nano /etc/nginx/conf.d/start.conf
 In die Datei geben wir folgenden Text ein:
 ```
 
+# HTTP: alle Aufrufe auf HTTPS weiterleiten
+server {
+    listen 80;
+    listen [::]:80;
+    server_name wissen-ahrensburg.de;
+
+    access_log off;
+
+    return 301 https://$host$request_uri;
+}
+
 # HTTPS: die Website
 server {
     listen 443 ssl;
@@ -88,8 +99,11 @@ server {
 
 ``` 
 
+### Weiterleitung von HTTP auf HTTPS
+Der erste `server`-Block nimmt Aufrufe über Port 80 (HTTP, unverschlüsselt) an. Mit `return 301` schickt er den Browser dauerhaft zur gleichen Adresse mit `https://`. `$host` ist der aufgerufene Domainname, `$request_uri` der Pfad mit allen Parametern. So landet zum Beispiel `http://wissen-ahrensburg.de/server/` auf `https://wissen-ahrensburg.de/server/`.
+
 ### Keine Zugriffsprotokolle speichern
-NGINX schreibt sonst jeden Aufruf mit IP-Adresse in die Datei /var/log/nginx/access.log. Die Zeile `access_log off;` in start.conf schaltet das ab. Das Fehlerprotokoll kann ebenfalls IP-Adressen enthalten. Mit `error_log /var/log/nginx/error.log crit;` landen dort nur noch schwere Fehler. Wenn keine Logs gespeichert werden, muss das auch so in der [Datenschutzerklärung](@/datenschutz.md) stehen.
+NGINX schreibt sonst jeden Aufruf mit IP-Adresse in die Datei /var/log/nginx/access.log. Die Zeile `access_log off;` schaltet das ab. Sie steht in beiden `server`-Blöcken, denn sie gilt immer nur für den Block, in dem sie steht. Das Fehlerprotokoll kann ebenfalls IP-Adressen enthalten. Mit `error_log /var/log/nginx/error.log crit;` landen dort nur noch schwere Fehler. Wenn keine Logs gespeichert werden, muss das auch so in der [Datenschutzerklärung](@/datenschutz.md) stehen.
 
 Wir prüfen die Konfiguration und laden NGINX neu:
 ```
