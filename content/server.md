@@ -207,6 +207,22 @@ sudo truncate -s 0 /var/log/nginx/error.log
 sudo rm /var/log/nginx/error.log.*
 ```
 
+### Konfiguration prüfen und neu laden
+Nach jeder Änderung an start.conf, ssl.conf, sicherheit.conf oder nginx.conf prüfen wir zuerst die Konfiguration:
+```
+sudo nginx -t
+```
+Ist alles in Ordnung, meldet NGINX:
+```
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+```
+Erst dann laden wir NGINX neu:
+```
+sudo systemctl reload nginx
+```
+`reload` übernimmt die neue Konfiguration, ohne laufende Verbindungen abzubrechen. Meldet `nginx -t` einen Fehler, laden wir nicht neu. Die Meldung nennt die Datei und die Zeile, zum Beispiel ein fehlendes Semikolon. Wir beheben den Fehler und prüfen noch einmal.
+
 ## Datenbank
 * PostgreSQL
 
