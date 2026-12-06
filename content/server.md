@@ -224,7 +224,27 @@ sudo systemctl reload nginx
 `reload` übernimmt die neue Konfiguration, ohne laufende Verbindungen abzubrechen. Meldet `nginx -t` einen Fehler, laden wir nicht neu. Die Meldung nennt die Datei und die Zeile, zum Beispiel ein fehlendes Semikolon. Wir beheben den Fehler und prüfen noch einmal.
 
 ## Datenbank
-* PostgreSQL
+### PostgreSQL
+Für Anwendungen, die Daten speichern müssen, installieren wir die Datenbank PostgreSQL. Für die statische Zola-Seite selbst brauchen wir sie nicht.
+```
+sudo apt install postgresql
+```
+Nach der Installation läuft PostgreSQL sofort. Das prüfen wir mit:
+```
+sudo systemctl status postgresql
+```
+Bei der Installation legt Ubuntu den Benutzer `postgres` an. Er ist der Verwalter der Datenbank. Mit ihm öffnen wir die Kommandozeile `psql`:
+```
+sudo -u postgres psql
+```
+Für jede Anwendung legen wir einen eigenen Datenbankbenutzer und eine eigene Datenbank an. `beispiel` und `geheimes-passwort` ersetzen wir durch eigene Werte:
+```
+CREATE ROLE beispiel WITH LOGIN PASSWORD 'geheimes-passwort';
+CREATE DATABASE beispiel OWNER beispiel;
+```
+Jeder SQL-Befehl endet mit einem Semikolon. Mit `\q` (ohne Semikolon) verlassen wir `psql` wieder.
+
+PostgreSQL nimmt standardmäßig nur Verbindungen vom eigenen Server an (`listen_addresses = 'localhost'`). Das lassen wir so, denn die Anwendung läuft auf demselben Server. So ist die Datenbank aus dem Internet nicht erreichbar.
 
 
 ## Weiterführende Links
@@ -240,3 +260,10 @@ Die folgenden Seiten gehören zur offiziellen NGINX-Dokumentation und sind auf E
 - [return](https://nginx.org/en/docs/http/ngx_http_rewrite_module.html#return): Die Anweisung für die Weiterleitungen mit `return 301`.
 - [access_log](https://nginx.org/en/docs/http/ngx_http_log_module.html#access_log): Zugriffsprotokolle einstellen und mit `off` abschalten.
 - [error_log](https://nginx.org/en/docs/ngx_core_module.html#error_log): Fehlerprotokoll und seine Stufen wie `crit`.
+
+Zu PostgreSQL, ebenfalls auf Englisch:
+
+- [Ubuntu Server: PostgreSQL installieren und einrichten](https://ubuntu.com/server/docs/how-to/databases/install-postgresql): Installation, Zugriff und Einstellungen unter Ubuntu.
+- [PostgreSQL: CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html): Datenbankbenutzer anlegen.
+- [PostgreSQL: CREATE DATABASE](https://www.postgresql.org/docs/current/sql-createdatabase.html): Datenbank anlegen.
+- [PostgreSQL: Connections and Authentication](https://www.postgresql.org/docs/current/runtime-config-connection.html): Einstellungen wie `listen_addresses`.
