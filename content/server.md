@@ -66,7 +66,7 @@ server {
     access_log off;
     error_log /dev/null crit;
 
-    return 301 https://$host$request_uri;
+    return 301 https://wissen-ahrensburg.de$request_uri;
 }
 
 # HTTP: www und alle Subdomains direkt auf die Hauptdomain weiterleiten
@@ -129,13 +129,13 @@ server {
 ``` 
 
 ### Weiterleitung von HTTP auf HTTPS
-Der erste `server`-Block nimmt Aufrufe über Port 80 (HTTP, unverschlüsselt) an. Mit `return 301` schickt er den Browser dauerhaft zur gleichen Adresse mit `https://`. `$host` ist der aufgerufene Domainname, `$request_uri` der Pfad mit allen Parametern. So landet zum Beispiel `http://wissen-ahrensburg.de/server/` auf `https://wissen-ahrensburg.de/server/`. Der zweite `server`-Block nimmt Aufrufe über Port 80 für `www` und alle anderen Subdomains an. Bei `server_name` steht dafür `*.wissen-ahrensburg.de`. Der Stern steht für jede Subdomain, zum Beispiel `blog`. Dieser Block leitet nicht auf die gleiche Subdomain mit `https://` weiter, sondern in einem Schritt direkt auf `https://wissen-ahrensburg.de`. So wird `http://blog.wissen-ahrensburg.de/server/` sofort zu `https://wissen-ahrensburg.de/server/`. Soll eine Subdomain später eigene Inhalte zeigen, braucht sie einen eigenen HTTPS-Block und zusätzlich einen eigenen Port-80-Block mit ihrem genauen Namen, der auf `https://$host$request_uri` weiterleitet. Ein genauer Name hat bei `server_name` Vorrang vor einem Namen mit Stern.
+Der erste `server`-Block nimmt Aufrufe über Port 80 (HTTP, unverschlüsselt) an. Mit `return 301 https://wissen-ahrensburg.de$request_uri;` schickt er den Browser dauerhaft zur gleichen Adresse mit `https://`. Der Domainname steht fest in der Zeile, so sieht man beim Lesen sofort, wohin die Weiterleitung führt. `$request_uri` ist der Pfad mit allen Parametern. So landet zum Beispiel `http://wissen-ahrensburg.de/server/` auf `https://wissen-ahrensburg.de/server/`. Der zweite `server`-Block nimmt Aufrufe über Port 80 für `www` und alle anderen Subdomains an. Bei `server_name` steht dafür `*.wissen-ahrensburg.de`. Der Stern steht für jede Subdomain, zum Beispiel `blog`. Dieser Block leitet nicht auf die gleiche Subdomain mit `https://` weiter, sondern in einem Schritt direkt auf `https://wissen-ahrensburg.de`. So wird `http://blog.wissen-ahrensburg.de/server/` sofort zu `https://wissen-ahrensburg.de/server/`. Soll eine Subdomain später eigene Inhalte zeigen, braucht sie einen eigenen HTTPS-Block und zusätzlich einen eigenen Port-80-Block mit ihrem genauen Namen, der auf `https://$host$request_uri` weiterleitet. Ein genauer Name hat bei `server_name` Vorrang vor einem Namen mit Stern.
 
 ### Weiterleitung von www und anderen Subdomains auf die Hauptdomain
 Der letzte `server`-Block antwortet auf `https://www.wissen-ahrensburg.de` und auf jede andere Subdomain, die keinen eigenen HTTPS-Block hat, zum Beispiel `https://blog.wissen-ahrensburg.de`. Er leitet dauerhaft auf `https://wissen-ahrensburg.de` weiter, der Pfad bleibt erhalten. So ist die Website nur unter einer Adresse erreichbar und erscheint nicht doppelt unter vielen Subdomains. Ohne diesen Block würde NGINX unbekannte Subdomains mit dem ersten HTTPS-Block beantworten und dort die Website zeigen. Auch dieser Block braucht das Zertifikat (`ssl.conf`), denn der Browser baut erst eine verschlüsselte Verbindung auf, bevor er die Weiterleitung erhält. Bekommt eine Subdomain später einen eigenen HTTPS-Block mit ihrem genauen Namen, gilt dieser Block für sie nicht mehr. Aufrufe über HTTP leitet schon der zweite Port-80-Block direkt auf die Hauptdomain weiter, siehe oben. Das Wildcard-Zertifikat deckt alle Subdomains ab. Damit `www` überhaupt auf den Server zeigt, braucht die Domain einen DNS-Eintrag für `www` (oder für `*`).
 
 ### Subdomain mit eigenem Inhalt
-Soll eine Subdomain später eine eigene Website zeigen, zum Beispiel `blog.wissen-ahrensburg.de`, ergänzen wir in start.conf zwei Blöcke mit ihrem genauen Namen. Der Port-80-Block leitet auf dieselbe Subdomain mit `https://` weiter, nicht auf die Hauptdomain:
+Soll eine Subdomain später eine eigene Website zeigen, zum Beispiel `blog.wissen-ahrensburg.de`, ergänzen wir in start.conf zwei Blöcke mit ihrem genauen Namen. Der Port-80-Block leitet auf dieselbe Subdomain mit `https://` weiter, nicht auf die Hauptdomain. `$host` ist dabei der aufgerufene Domainname, hier also `blog.wissen-ahrensburg.de`:
 ```
 # HTTP: blog auf HTTPS weiterleiten
 server {
