@@ -143,6 +143,11 @@ Alte Protokolle, die schon gespeichert sind, löschen wir:
 ```
 sudo rm /var/log/nginx/access.log*
 ```
+Auch im Fehlerprotokoll können noch IP-Adressen von früher stehen. Die aktuelle Datei error.log leeren wir nur, statt sie zu löschen. NGINX schreibt weiter in diese Datei. Würden wir sie löschen, schriebe NGINX bis zum nächsten Neustart in eine unsichtbare Datei weiter. Ältere Kopien (error.log.1, error.log.2.gz usw.) löschen wir:
+```
+sudo truncate -s 0 /var/log/nginx/error.log
+sudo rm /var/log/nginx/error.log.*
+```
 
 ## Datenbank
 * PostgreSQL
