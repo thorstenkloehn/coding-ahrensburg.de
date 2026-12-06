@@ -1,7 +1,7 @@
 +++
 title = "Datenschutzerklärung"
 path = "datenschutz"
-description = "Datenschutzerklärung von coding-ahrensburg.de: Hosting über GitHub Pages, keine Cookies und kein Tracking, Ihre Rechte nach DSGVO."
+description = "Datenschutzerklärung von coding-ahrensburg.de: Hosting in Deutschland, keine Server-Logfiles, keine Cookies und kein Tracking, Ihre Rechte nach DSGVO."
 +++
 
 Verantwortliche Stelle im Sinne der Datenschutzgesetze, insbesondere der EU-Datenschutzgrundverordnung (DSGVO), ist:
@@ -12,15 +12,16 @@ Verantwortliche Stelle im Sinne der Datenschutzgesetze, insbesondere der EU-Date
 * Telefon: 04102-2 17 40 07
 * E-Mail: thorstenkloehn@gmail.com
 
-## Hosting und Server-Logfiles
-Diese Website ist eine statische Seite (erstellt mit [Zola](https://www.getzola.org/)) und wird über **GitHub Pages** ausgeliefert. Anbieter ist GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, für Nutzer in der EU vertreten durch GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande.
+## Hosting
+Diese Website ist eine statische Seite (erstellt mit [Zola](https://www.getzola.org/)) und liegt auf einem Server von BERO HOST, Inhaber Andreas Beck, Am Spielacker 18a, 63571 Gelnhausen, Deutschland. Die Server stehen in Rechenzentren in Frankfurt am Main (Deutschland). Mit BERO HOST haben wir einen Vertrag über die Auftragsverarbeitung nach Art. 28 DSGVO geschlossen. Darin verpflichtet sich BERO HOST, die Daten nur nach unseren Weisungen zu verarbeiten und angemessen zu schützen. Eine Übermittlung in Länder außerhalb der EU findet nicht statt.
 
-Beim Aufruf der Seite verarbeitet GitHub automatisch technische Zugriffsdaten (Server-Logfiles), z. B. IP-Adresse, Datum und Uhrzeit des Zugriffs, aufgerufene Seite und verwendeter Browser. Diese Verarbeitung erfolgt auf Grundlage unseres berechtigten Interesses an einer sicheren und funktionsfähigen Bereitstellung der Website (Art. 6 Abs. 1 lit. f DSGVO) und liegt außerhalb unseres Einflussbereichs. Näheres regelt die Datenschutzerklärung von GitHub: <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>.
+Damit die Seite in Ihrem Browser angezeigt werden kann, muss der Server Ihre IP-Adresse kurzzeitig verarbeiten. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und funktionsfähigen Bereitstellung der Website (Art. 6 Abs. 1 lit. f DSGVO).
 
-Soweit GitHub Daten außerhalb der EU/des EWR verarbeitet, stützt sich der Transfer auf Standardvertragsklauseln bzw., soweit anwendbar, auf das **EU-US Data Privacy Framework (DPF)**, dem GitHub, Inc. beigetreten ist. Das frühere „EU-US Privacy Shield“ ist seit dem Schrems-II-Urteil des EuGH (2020) nicht mehr gültig und wurde durch das DPF ersetzt.
+## Keine Server-Logfiles
+Der Webserver speichert keine Zugriffsprotokolle (Server-Logfiles). IP-Adresse, Uhrzeit und aufgerufene Seiten werden nach der Auslieferung der Seite nicht gespeichert.
 
 ## Keine Cookies, kein Tracking, keine Nutzerkonten
-Diese Website ist eine rein statische Wissensdatenbank ohne eigenes Content-Management-System. Wir setzen keine eigenen Cookies, binden keine Analyse- oder Tracking-Dienste ein und bieten keine Registrierung oder Benutzerkonten an. Eine Bearbeitung der Inhalte durch Besucher ist über die Website selbst nicht möglich. Da keine technisch nicht notwendigen Cookies oder vergleichbaren Technologien zum Einsatz kommen, ist eine Einwilligung nach § 25 TTDSG nicht erforderlich.
+Diese Website ist eine rein statische Wissensdatenbank ohne eigenes Content-Management-System. Wir setzen keine eigenen Cookies, binden keine Analyse- oder Tracking-Dienste ein und bieten keine Registrierung oder Benutzerkonten an. Eine Bearbeitung der Inhalte durch Besucher ist über die Website selbst nicht möglich. Da keine technisch nicht notwendigen Cookies oder vergleichbaren Technologien zum Einsatz kommen, ist eine Einwilligung nach § 25 TDDDG nicht erforderlich.
 
 ## Externe Links
 Auf einigen Seiten verweisen wir mit gewöhnlichen Hyperlinks auf externe Angebote, z. B. auf YouTube-Playlists von Schwesterprojekten. Diese Links öffnen die Zielseite lediglich; es findet keine Einbettung (kein iFrame-/Embed) statt, sodass beim Aufruf unserer Seite selbst keine Daten an die verlinkten Anbieter übertragen werden. Erst wenn Sie einen Link aktiv anklicken, gelten die Datenschutzbestimmungen des jeweiligen Anbieters, z. B. für YouTube die der Google Ireland Limited: <https://policies.google.com/privacy>.
@@ -40,7 +41,7 @@ Sofern Sie uns eine Einwilligung erteilt haben, können Sie diese jederzeit mit 
 Sie können sich jederzeit mit einer Beschwerde an eine Aufsichtsbehörde wenden, z. B. an die für Schleswig-Holstein zuständige Behörde, das Unabhängige Landeszentrum für Datenschutz Schleswig-Holstein (ULD): <https://www.datenschutzzentrum.de/>, oder an die Aufsichtsbehörde Ihres eigenen Wohnsitzes.
 
 ## KI-generierte Inhalte
-Einige Inhalte dieser Website wurden mit Hilfe von KI-Tools (u. a. Sprachmodellen wie GitHub Copilot) erstellt und redaktionell überarbeitet. Die fertigen Textinhalte werden ausschließlich im Rahmen dieses Repositorys verwaltet und als statische Seite über GitHub Pages veröffentlicht. Eine gesonderte Speicherung oder Verarbeitung personenbezogener Besucherdaten durch die eingesetzten KI-Anbieter findet nicht statt, da diese Tools nur redaktionell bei der Texterstellung eingesetzt werden und keinen Zugriff auf Besucherdaten der veröffentlichten Website haben.
+Einige Inhalte dieser Website wurden mit Hilfe von KI-Tools (u. a. Sprachmodellen wie GitHub Copilot) erstellt und redaktionell überarbeitet. Die fertigen Textinhalte werden ausschließlich im Rahmen dieses Repositorys verwaltet und als statische Seite auf unserem Server veröffentlicht. Eine gesonderte Speicherung oder Verarbeitung personenbezogener Besucherdaten durch die eingesetzten KI-Anbieter findet nicht statt, da diese Tools nur redaktionell bei der Texterstellung eingesetzt werden und keinen Zugriff auf Besucherdaten der veröffentlichten Website haben.
 
 ## Änderung dieser Datenschutzerklärung
 Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets den aktuellen rechtlichen Anforderungen entspricht oder um Änderungen an der Website umzusetzen, z. B. bei der Einführung neuer Funktionen. Für Ihren erneuten Besuch gilt dann die neue Datenschutzerklärung.
@@ -48,4 +49,4 @@ Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets de
 ## Fragen zum Datenschutz
 Wenn Sie Fragen zum Datenschutz haben, schreiben Sie uns bitte eine E-Mail an die oben genannte Adresse.
 
-*Diese Datenschutzerklärung basiert auf dem [Datenschutzerklärungs-Generator der activeMind AG](https://www.activemind.de/datenschutz/datenschutzhinweis-generator/) und wurde für den tatsächlichen Betrieb dieser Website (statische Zola-Seite auf GitHub Pages, Stand 2026) angepasst.*
+*Diese Datenschutzerklärung basiert auf dem [Datenschutzerklärungs-Generator der activeMind AG](https://www.activemind.de/datenschutz/datenschutzhinweis-generator/) und wurde für den tatsächlichen Betrieb dieser Website (statische Zola-Seite auf einem Server von BERO HOST in Deutschland, Stand Dezember 2026) angepasst.*
