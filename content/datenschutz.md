@@ -54,4 +54,4 @@ Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets de
 ## Fragen zum Datenschutz
 Wenn Sie Fragen zum Datenschutz haben, schreiben Sie uns bitte eine E-Mail an die oben genannte Adresse.
 
-*Diese Datenschutzerklärung basiert auf dem [Datenschutzerklärungs-Generator der activeMind AG](https://www.activemind.de/datenschutz/datenschutzhinweis-generator/) und wurde für den tatsächlichen Betrieb dieser Website (statische Zola-Seite auf einem Server von BERO HOST in Deutschland, Stand Dezember 2026) angepasst.*
+*Diese Datenschutzerklärung basiert auf dem [Datenschutzerklärungs-Generator der activeMind AG](https://www.activemind.de/datenschutz/datenschutzhinweis-generator/) und wurde für den tatsächlichen Betrieb dieser Website (statische Zola-Seite auf einem Server von BERO HOST in Deutschland) angepasst.*
