@@ -113,4 +113,10 @@ Erstelle einen Ordner:
 ``` 
 mkdir -p /var/www/coding-ahrensburg.de
 ```
-
+## Website bauen, Beispiel: Build erstellen
+```  
+#!/bin/sh
+set -e
+zola build
+rsync -avz --delete public/ root@sssswissen-ahrensburg.de:/var/www/coding-ahrensburg.de/
+``` 
