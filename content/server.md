@@ -64,7 +64,7 @@ server {
     server_name wissen-ahrensburg.de *.wissen-ahrensburg.de;
 
     access_log off;
-    error_log /var/log/nginx/error.log crit;
+    error_log /dev/null crit;
 
     return 301 https://$host$request_uri;
 }
@@ -76,7 +76,7 @@ server {
     server_name www.wissen-ahrensburg.de;
 
     access_log off;
-    error_log /var/log/nginx/error.log crit;
+    error_log /dev/null crit;
 
     return 301 https://wissen-ahrensburg.de$request_uri;
 }
@@ -93,8 +93,8 @@ server {
 
     # Keine Zugriffsprotokolle mit IP-Adressen speichern
     access_log off;
-    # Nur schwere Fehler protokollieren
-    error_log /var/log/nginx/error.log crit;
+    # Kein Fehlerprotokoll speichern
+    error_log /dev/null crit;
 
     root /var/www/wissen-ahrensburg.de/html;
     index index.html;
@@ -120,7 +120,7 @@ server {
     include conf.d/sicherheit.conf;
 
     access_log off;
-    error_log /var/log/nginx/error.log crit;
+    error_log /dev/null crit;
 
     return 301 https://wissen-ahrensburg.de$request_uri;
 }
@@ -135,7 +135,7 @@ Der erste `server`-Block nimmt Aufrufe über Port 80 (HTTP, unverschlüsselt) an
 Der letzte `server`-Block antwortet auf `https://www.wissen-ahrensburg.de` und auf jede andere Subdomain, die keinen eigenen HTTPS-Block hat, zum Beispiel `https://blog.wissen-ahrensburg.de`. Er leitet dauerhaft auf `https://wissen-ahrensburg.de` weiter, der Pfad bleibt erhalten. So ist die Website nur unter einer Adresse erreichbar und erscheint nicht doppelt unter vielen Subdomains. Ohne diesen Block würde NGINX unbekannte Subdomains mit dem ersten HTTPS-Block beantworten und dort die Website zeigen. Auch dieser Block braucht das Zertifikat (`ssl.conf`), denn der Browser baut erst eine verschlüsselte Verbindung auf, bevor er die Weiterleitung erhält. Bekommt eine Subdomain später einen eigenen HTTPS-Block mit ihrem genauen Namen, gilt dieser Block für sie nicht mehr. Für Aufrufe über HTTP gibt es einen eigenen Block auf Port 80 mit `server_name www.wissen-ahrensburg.de`. Er leitet `http://www.wissen-ahrensburg.de` in einem Schritt direkt auf `https://wissen-ahrensburg.de` weiter. Obwohl `*.wissen-ahrensburg.de` auch auf `www` passt, nimmt NGINX diesen Block, denn ein genauer Name hat bei `server_name` Vorrang vor einem Namen mit Stern. Damit `www` überhaupt auf den Server zeigt, braucht die Domain einen DNS-Eintrag für `www` (oder für `*`).
 
 ### Keine Zugriffsprotokolle speichern
-NGINX schreibt sonst jeden Aufruf mit IP-Adresse in die Datei /var/log/nginx/access.log. Die Zeile `access_log off;` schaltet das ab. Sie steht in allen `server`-Blöcken, denn sie gilt immer nur für den Block, in dem sie steht. Das Fehlerprotokoll kann ebenfalls IP-Adressen enthalten. Mit `error_log /var/log/nginx/error.log crit;` landen dort nur noch schwere Fehler. Auch diese Zeile steht in allen `server`-Blöcken, also auch in den Weiterleitungen. Wenn keine Logs gespeichert werden, muss das auch so in der [Datenschutzerklärung](@/datenschutz.md) stehen.
+NGINX schreibt sonst jeden Aufruf mit IP-Adresse in die Datei /var/log/nginx/access.log. Die Zeile `access_log off;` schaltet das ab. Sie steht in allen `server`-Blöcken, denn sie gilt immer nur für den Block, in dem sie steht. Das Fehlerprotokoll kann ebenfalls IP-Adressen enthalten. Die Zeile `error_log /dev/null crit;` schickt Fehlermeldungen nach /dev/null. Das ist ein Ort unter Linux, an dem alles sofort verworfen wird. So wird kein Fehlerprotokoll gespeichert. Auch diese Zeile steht in allen `server`-Blöcken, also auch in den Weiterleitungen. Der Nachteil: Bei Fehlern auf der Website sehen wir selbst keine Meldung mehr. Zur Fehlersuche können wir die Zeile vorübergehend auf `error_log /var/log/nginx/error.log;` ändern und die Datei danach wieder löschen. Wenn keine Logs gespeichert werden, muss das auch so in der [Datenschutzerklärung](@/datenschutz.md) stehen.
 
 Wir prüfen die Konfiguration und laden NGINX neu:
 ```
@@ -146,7 +146,7 @@ Alte Protokolle, die schon gespeichert sind, löschen wir:
 ```
 sudo rm /var/log/nginx/access.log*
 ```
-Auch im Fehlerprotokoll können noch IP-Adressen von früher stehen. Die aktuelle Datei error.log leeren wir nur, statt sie zu löschen. NGINX schreibt weiter in diese Datei. Würden wir sie löschen, schriebe NGINX bis zum nächsten Neustart in eine unsichtbare Datei weiter. Ältere Kopien (error.log.1, error.log.2.gz usw.) löschen wir:
+Auch im Fehlerprotokoll können noch IP-Adressen von früher stehen. Die aktuelle Datei error.log leeren wir nur, statt sie zu löschen. NGINX schreibt allgemeine Meldungen, etwa beim Start, weiter in diese Datei (Einstellung in /etc/nginx/nginx.conf). Würden wir sie löschen, schriebe NGINX bis zum nächsten Neustart in eine unsichtbare Datei weiter. Ältere Kopien (error.log.1, error.log.2.gz usw.) löschen wir:
 ```
 sudo truncate -s 0 /var/log/nginx/error.log
 sudo rm /var/log/nginx/error.log.*

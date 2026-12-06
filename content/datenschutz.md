@@ -20,6 +20,8 @@ Damit die Seite in Ihrem Browser angezeigt werden kann, muss der Server Ihre IP-
 ## Keine Server-Logfiles
 Der Webserver speichert keine Zugriffsprotokolle (Server-Logfiles). IP-Adresse, Uhrzeit und aufgerufene Seiten werden nach der Auslieferung der Seite nicht gespeichert.
 
+Auch ein Fehlerprotokoll mit personenbezogenen Daten wird nicht aufbewahrt. Ihre IP-Adresse wird also weder in einem Zugriffs- noch in einem Fehlerprotokoll gespeichert.
+
 ## Keine Cookies, kein Tracking, keine Nutzerkonten
 Diese Website ist eine rein statische Wissensdatenbank ohne eigenes Content-Management-System. Wir setzen keine eigenen Cookies, binden keine Analyse- oder Tracking-Dienste ein und bieten keine Registrierung oder Benutzerkonten an. Eine Bearbeitung der Inhalte durch Besucher ist über die Website selbst nicht möglich. Da keine technisch nicht notwendigen Cookies oder vergleichbaren Technologien zum Einsatz kommen, ist eine Einwilligung nach § 25 TDDDG nicht erforderlich.
 
