@@ -67,6 +67,11 @@ server {
     include conf.d/ssl.conf;
     include conf.d/sicherheit.conf;
 
+    # Keine Zugriffsprotokolle mit IP-Adressen speichern
+    access_log off;
+    # Nur schwere Fehler protokollieren
+    error_log /var/log/nginx/error.log crit;
+
     root /var/www/wissen-ahrensburg.de/html;
     index index.html;
 
@@ -83,7 +88,18 @@ server {
 
 ``` 
 
+### Keine Zugriffsprotokolle speichern
+NGINX schreibt sonst jeden Aufruf mit IP-Adresse in die Datei /var/log/nginx/access.log. Die Zeile `access_log off;` in start.conf schaltet das ab. Das Fehlerprotokoll kann ebenfalls IP-Adressen enthalten. Mit `error_log /var/log/nginx/error.log crit;` landen dort nur noch schwere Fehler. Wenn keine Logs gespeichert werden, muss das auch so in der [Datenschutzerklärung](@/datenschutz.md) stehen.
 
+Wir prüfen die Konfiguration und laden NGINX neu:
+```
+sudo nginx -t
+sudo systemctl reload nginx
+```
+Alte Protokolle, die schon gespeichert sind, löschen wir:
+```
+sudo rm /var/log/nginx/access.log*
+```
 
 ## Datenbank
 * PostgreSQL
