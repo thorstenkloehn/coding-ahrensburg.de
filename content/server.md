@@ -301,6 +301,42 @@ Die Ausgabe zeigt, wie viele Fehlversuche es gab und welche IP-Adressen gerade g
 sudo fail2ban-client set sshd unbanip 203.0.113.5
 ```
 
+## Automatische Sicherheitsupdates mit unattended-upgrades
+Sicherheitslücken werden oft schnell ausgenutzt. Deshalb soll der Server Sicherheitsupdates selbst einspielen. Das erledigt unter Ubuntu das Paket `unattended-upgrades`. Es ist normalerweise schon installiert und spielt Sicherheitsupdates einmal am Tag ein. Fehlt es, installieren wir es:
+```
+sudo apt install unattended-upgrades
+```
+Ob es eingeschaltet ist, steht in der Datei /etc/apt/apt.conf.d/20auto-upgrades:
+```
+cat /etc/apt/apt.conf.d/20auto-upgrades
+```
+Dort sollten diese beiden Zeilen stehen. Die `1` bedeutet: jeden Tag die Paketlisten aktualisieren und Updates einspielen. Eine `0` schaltet das ab.
+```
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+```
+Mit einem Testlauf sehen wir, welche Updates eingespielt würden, ohne dass etwas verändert wird:
+```
+sudo unattended-upgrade -v --dry-run
+```
+Was bei den echten Läufen passiert ist, steht im Ordner /var/log/unattended-upgrades.
+
+### Neustart nach Updates
+Manche Updates, etwa für den Linux-Kernel, wirken erst nach einem Neustart. Standardmäßig startet `unattended-upgrades` den Server nicht selbst neu. Ob ein Neustart nötig ist, zeigt diese Datei. Gibt es sie, starten wir den Server bei Gelegenheit mit `sudo reboot` neu:
+```
+ls /var/run/reboot-required
+```
+Soll der Server stattdessen selbst nachts neu starten, tragen wir das in die Datei /etc/apt/apt.conf.d/50unattended-upgrades ein:
+```
+sudo nano /etc/apt/apt.conf.d/50unattended-upgrades
+```
+Dort suchen wir die beiden Zeilen, entfernen die `//` am Anfang und setzen die Werte so:
+```
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+```
+Dann startet der Server nur, wenn ein Neustart nötig ist, und zwar um 4 Uhr nachts. Während des Neustarts ist die Website kurz nicht erreichbar.
+
 ## Weiterführende Links
 
 - [Ubuntu Server: Pakete installieren und verwalten](https://ubuntu.com/server/docs/how-to/software/package-management/): Erklärt `apt update` und `apt upgrade`.
@@ -326,3 +362,7 @@ Zur Firewall und zu fail2ban, ebenfalls auf Englisch:
 
 - [Ubuntu Server: Firewall](https://ubuntu.com/server/docs/how-to/security/firewalls): `ufw` einrichten, Regeln anlegen und prüfen.
 - [fail2ban auf GitHub](https://github.com/fail2ban/fail2ban): Quellcode und Dokumentation von `fail2ban`.
+
+Zu automatischen Updates, ebenfalls auf Englisch:
+
+- [Ubuntu Server: Automatic updates](https://ubuntu.com/server/docs/how-to/software/automatic-updates): Einstellungen von `unattended-upgrades`, Neustart und Testlauf.
