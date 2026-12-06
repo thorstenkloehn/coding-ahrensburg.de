@@ -428,6 +428,35 @@ rsync -avz --chown=root:root ~/backup/server/www/ root@beispiel.de:/var/www/
 ```
 `--chown=root:root` sorgt dafür, dass die Dateien auf dem Server wieder `root` gehören und nicht dem Benutzer des eigenen Rechners.
 
+### Datenbank wiederherstellen
+Eine Sicherung aus `pg_dump` spielen wir mit `psql` zurück. Alle Befehle geben wir auf dem eigenen Rechner ein. `beispiel` ist wie oben der Name der Datenbank und des Datenbankbenutzers.
+
+**Vorher:** Der Datenbankbenutzer muss auf dem Server schon existieren, denn `pg_dump` sichert keine Benutzer. Auf einem neuen Server legen wir ihn zuerst wie im Abschnitt PostgreSQL mit `CREATE ROLE` an. Anwendungen, die die Datenbank benutzen, halten wir während der Wiederherstellung an.
+
+**Aktuellen Stand sichern:** Bevor wir etwas löschen, sichern wir den jetzigen Stand. So können wir zurück, falls wir die falsche Datei erwischen:
+```bash
+ssh root@beispiel.de "sudo -u postgres pg_dump beispiel" > ~/backup/server/beispiel-vor-wiederherstellung.sql
+```
+**Alte Datenbank löschen und leer neu anlegen:** `dropdb` löscht die Datenbank mit allen Daten. `createdb` legt sie leer wieder an, mit dem Benutzer `beispiel` als Besitzer. `-T template0` nimmt eine ganz leere Vorlage, so wie es die PostgreSQL-Dokumentation für das Zurückspielen empfiehlt:
+```bash
+ssh root@beispiel.de "sudo -u postgres dropdb beispiel"
+ssh root@beispiel.de "sudo -u postgres createdb -T template0 -O beispiel beispiel"
+```
+**Sicherung zurückspielen:** Den Dateinamen ersetzen wir durch die Sicherung, die wir zurückspielen wollen:
+```bash
+ssh root@beispiel.de "sudo -u postgres psql -X -1 --set ON_ERROR_STOP=on beispiel" < ~/backup/server/beispiel-2026-12-06.sql
+```
+Was die Optionen bedeuten:
+* `-X` startet `psql` ohne persönliche Einstellungen.
+* `-1` spielt alles in einem Schritt ein. Tritt ein Fehler auf, wird nichts übernommen, und wir haben keine halb wiederhergestellte Datenbank.
+* `--set ON_ERROR_STOP=on` bricht beim ersten Fehler ab.
+
+**Danach:** PostgreSQL braucht nach dem Einspielen neue Statistiken, damit Abfragen schnell laufen:
+```bash
+ssh root@beispiel.de "sudo -u postgres vacuumdb --analyze-only beispiel"
+```
+Danach starten wir die Anwendungen wieder.
+
 ### Backups automatisch mit cron
 Damit wir das Backup nicht vergessen, lassen wir es jede Nacht automatisch laufen. Das übernimmt `cron` auf dem **eigenen Rechner**. Der Rechner muss dafür zu dieser Zeit eingeschaltet sein, sonst fällt das Backup für diese Nacht aus.
 
