@@ -428,6 +428,61 @@ rsync -avz --chown=root:root ~/backup/server/www/ root@beispiel.de:/var/www/
 ```
 `--chown=root:root` sorgt dafür, dass die Dateien auf dem Server wieder `root` gehören und nicht dem Benutzer des eigenen Rechners.
 
+### Backups automatisch mit cron
+Damit wir das Backup nicht vergessen, lassen wir es jede Nacht automatisch laufen. Das übernimmt `cron` auf dem **eigenen Rechner**. Der Rechner muss dafür zu dieser Zeit eingeschaltet sein, sonst fällt das Backup für diese Nacht aus.
+
+**Eigener Schlüssel für das Backup:** `cron` kann keine Passphrase eingeben. Deshalb erzeugen wir einen zweiten Schlüssel ohne Passphrase, nur für das Backup:
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/backup_server -N ""
+ssh-copy-id -i ~/.ssh/backup_server.pub root@beispiel.de
+```
+Wer diese Datei hat, kommt ohne Passphrase auf den Server. Der eigene Rechner muss deshalb gut geschützt sein, am besten mit verschlüsselter Festplatte.
+
+**Backup-Skript:** Alle Befehle schreiben wir in ein Skript:
+```bash
+nano ~/backup/server-backup.sh
+```
+In die Datei geben wir folgenden Text ein:
+```bash
+#!/bin/bash
+# Bei einem Fehler sofort abbrechen
+set -e
+
+SERVER="root@beispiel.de"
+SCHLUESSEL="$HOME/.ssh/backup_server"
+ZIEL="$HOME/backup/server"
+
+mkdir -p "$ZIEL"
+
+# Dateien vom Server holen
+for ORDNER in /var/www /etc/nginx /etc/letsencrypt /etc/ssh/sshd_config.d /etc/fail2ban/jail.local; do
+    rsync -az -e "ssh -i $SCHLUESSEL" "$SERVER:$ORDNER" "$ZIEL/"
+done
+
+# Datenbank mit Datum im Dateinamen sichern
+ssh -i "$SCHLUESSEL" "$SERVER" "sudo -u postgres pg_dump beispiel" > "$ZIEL/beispiel-$(date +%F).sql"
+
+# Datenbank-Sicherungen löschen, die älter als 30 Tage sind
+find "$ZIEL" -name "beispiel-*.sql" -mtime +30 -delete
+```
+`-e "ssh -i …"` sagt `rsync`, welchen Schlüssel es nehmen soll. `$(date +%F)` setzt das heutige Datum ein, zum Beispiel `2026-12-06`. So entsteht jeden Tag eine eigene Datei, und wir können auch auf ältere Stände zurückgreifen.
+
+Wir machen das Skript ausführbar und testen es einmal von Hand:
+```bash
+chmod +x ~/backup/server-backup.sh
+~/backup/server-backup.sh
+```
+
+**cron einrichten:** Wir öffnen die Liste der geplanten Aufgaben:
+```bash
+crontab -e
+```
+Am Ende fügen wir diese Zeile ein:
+```
+0 3 * * * $HOME/backup/server-backup.sh >> $HOME/backup/backup.log 2>&1
+```
+Die fünf Felder am Anfang bedeuten: Minute, Stunde, Tag im Monat, Monat, Wochentag. `0 3 * * *` heißt also: jeden Tag um 3:00 Uhr. `>> $HOME/backup/backup.log 2>&1` schreibt alle Meldungen und Fehler in die Datei backup.log. Dort sehen wir nach, ob das Backup geklappt hat.
+
 ## Weiterführende Links
 
 - [Ubuntu Server: Pakete installieren und verwalten](https://ubuntu.com/server/docs/how-to/software/package-management/): Erklärt `apt update` und `apt upgrade`.
@@ -463,3 +518,4 @@ Zu automatischen Updates, ebenfalls auf Englisch:
 Zu Backups, ebenfalls auf Englisch:
 
 - [rsync-Handbuch](https://download.samba.org/pub/rsync/rsync.1): Alle Optionen von `rsync`, auch zum Schrägstrich am Quellordner.
+- [crontab (Ubuntu-Handbuch)](https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html): Aufbau der Zeilen in der crontab.
