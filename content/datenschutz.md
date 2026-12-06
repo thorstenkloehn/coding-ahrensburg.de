@@ -45,8 +45,8 @@ Sofern Sie uns eine Einwilligung erteilt haben, können Sie diese jederzeit mit 
 
 Sie können sich jederzeit mit einer Beschwerde an eine Aufsichtsbehörde wenden, z. B. an die für Schleswig-Holstein zuständige Behörde, das Unabhängige Landeszentrum für Datenschutz Schleswig-Holstein (ULD): <https://www.datenschutzzentrum.de/>, oder an die Aufsichtsbehörde Ihres eigenen Wohnsitzes.
 
-## KI-generierte Inhalte
-Einige Inhalte dieser Website wurden mit Hilfe von KI-Tools (u. a. Claude Code, einem KI-Programm von Anthropic) erstellt und redaktionell überarbeitet. Die fertigen Textinhalte werden ausschließlich im Rahmen dieses Repositorys verwaltet und als statische Seite auf unserem Server veröffentlicht. Eine gesonderte Speicherung oder Verarbeitung personenbezogener Besucherdaten durch die eingesetzten KI-Anbieter findet nicht statt, da diese Tools nur redaktionell bei der Texterstellung eingesetzt werden und keinen Zugriff auf Besucherdaten der veröffentlichten Website haben.
+## Einsatz von KI-Tools
+Die Artikel dieser Website schreiben wir selbst. KI-Tools (u. a. Claude Code, ein KI-Programm von Anthropic, sowie Sprachmodelle von Google (Gemini) und OpenAI) nutzen wir nur, um Themen vorzuschlagen und Rechtschreibung, Grammatik, Zeichensetzung und Stil zu prüfen. Die Texte werden in diesem Repository verwaltet und als statische Seite auf unserem Server veröffentlicht. Die KI-Anbieter haben keinen Zugriff auf Besucherdaten der veröffentlichten Website.
 
 ## Änderung dieser Datenschutzerklärung
 Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets den aktuellen rechtlichen Anforderungen entspricht oder um Änderungen an der Website umzusetzen, z. B. bei der Einführung neuer Funktionen. Für Ihren erneuten Besuch gilt dann die neue Datenschutzerklärung.
