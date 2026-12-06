@@ -1,7 +1,7 @@
 
 # HTTPS: www und alle Subdomains ohne eigenen Block auf die Hauptdomain weiterleiten
 
-``
+```  
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
