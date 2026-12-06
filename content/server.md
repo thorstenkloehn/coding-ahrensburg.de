@@ -538,12 +538,36 @@ for ORDNER in /var/www /etc/nginx /etc/letsencrypt /etc/ssh/sshd_config.d /etc/f
 done
 
 # Datenbank mit Datum im Dateinamen sichern
-ssh -i "$SCHLUESSEL" "$SERVER" "sudo -u postgres pg_dump beispiel" > "$ZIEL/beispiel-$(date +%F).sql"
+DATEI="$ZIEL/beispiel-$(date +%F).sql"
+ssh -i "$SCHLUESSEL" "$SERVER" "sudo -u postgres pg_dump beispiel" > "$DATEI"
+
+# Prüfen: Ist die Datenbank-Sicherung vollständig?
+if ! grep -q "PostgreSQL database dump complete" "$DATEI"; then
+    echo "$(date): FEHLER: Datenbank-Sicherung unvollständig"
+    mv "$DATEI" "$DATEI.fehlerhaft"
+    exit 1
+fi
+
+# Prüfen: Sind wichtige Dateien im Backup?
+for PFAD in nginx/nginx.conf nginx/conf.d/start.conf letsencrypt/live/wissen-ahrensburg.de/fullchain.pem; do
+    if [ ! -s "$ZIEL/$PFAD" ]; then
+        echo "$(date): FEHLER: $PFAD fehlt oder ist leer"
+        exit 1
+    fi
+done
 
 # Datenbank-Sicherungen löschen, die älter als 30 Tage sind
 find "$ZIEL" -name "beispiel-*.sql" -mtime +30 -delete
+
+echo "$(date): Backup erfolgreich"
 ```
 `-e "ssh -i …"` sagt `rsync`, welchen Schlüssel es nehmen soll. `$(date +%F)` setzt das heutige Datum ein, zum Beispiel `2026-12-06`. So entsteht jeden Tag eine eigene Datei, und wir können auch auf ältere Stände zurückgreifen.
+
+Das Skript prüft das Backup auch selbst:
+* `pg_dump` schreibt als letzte Zeile `PostgreSQL database dump complete` in die Sicherung. Fehlt diese Zeile, ist die Sicherung abgebrochen. Das Skript benennt die Datei dann in `.fehlerhaft` um und bricht ab.
+* `[ ! -s … ]` ist wahr, wenn eine Datei fehlt oder leer ist. So merken wir, wenn zum Beispiel die NGINX-Konfiguration oder das Zertifikat nicht mitgekommen ist.
+* Alte Sicherungen löscht das Skript erst, wenn alle Prüfungen bestanden sind. Ein fehlerhaftes Backup verdrängt also keine guten.
+* Jeder Lauf schreibt eine Zeile mit Datum, entweder `Backup erfolgreich` oder `FEHLER: …`.
 
 Wir machen das Skript ausführbar und testen es einmal von Hand:
 ```bash
@@ -559,7 +583,10 @@ Am Ende fügen wir diese Zeile ein:
 ```
 0 3 * * * $HOME/backup/server-backup.sh >> $HOME/backup/backup.log 2>&1
 ```
-Die fünf Felder am Anfang bedeuten: Minute, Stunde, Tag im Monat, Monat, Wochentag. `0 3 * * *` heißt also: jeden Tag um 3:00 Uhr. `>> $HOME/backup/backup.log 2>&1` schreibt alle Meldungen und Fehler in die Datei backup.log. Dort sehen wir nach, ob das Backup geklappt hat.
+Die fünf Felder am Anfang bedeuten: Minute, Stunde, Tag im Monat, Monat, Wochentag. `0 3 * * *` heißt also: jeden Tag um 3:00 Uhr. `>> $HOME/backup/backup.log 2>&1` schreibt alle Meldungen und Fehler in die Datei backup.log. Dort sehen wir nach, ob das Backup geklappt hat. Die letzten Einträge zeigt:
+```bash
+tail ~/backup/backup.log
+```
 
 ## Weiterführende Links
 
